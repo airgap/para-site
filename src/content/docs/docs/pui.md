@@ -13,8 +13,10 @@ implementation choice; `.pui` is the durable surface. Normative semantics:
 
 ## Setup
 
+Start in a Svelte 5 project with the Svelte Vite plugin installed. The published preprocessor supports this counter. The fullstack examples below use the [Para source workspace](https://github.com/airgap/para), including newer sync transforms.
+
 ```sh
-bun add -d @lyku/para-preprocess
+bun add -d @lyku/para-preprocess@0.0.1-pre.17
 ```
 
 ```js
@@ -24,7 +26,7 @@ import { parabunPreprocess } from "@lyku/para-preprocess";
 
 export default {
   extensions: [".svelte", ".pui"],
-  preprocess: [parabunPreprocess(), vitePreprocess()],
+  preprocess: [parabunPreprocess({ runtime: "svelte" }), vitePreprocess({ script: true })],
 };
 ```
 
@@ -33,6 +35,17 @@ every `<script>` block regardless of `lang` (`lang="ts"` is the canonical
 spelling). `.svelte` files can opt in per-block with
 `<script lang="pts">`. After this, `.pui` builds through the standard
 SvelteKit/Vite pipeline.
+
+## A counter with the published preprocessor
+
+```pui
+<script lang="ts">
+  signal count = 0;
+  derived doubled = count * 2;
+</script>
+
+<button onclick={() => count++}>Double {count} is {doubled}</button>
+```
 
 ## The component surface
 

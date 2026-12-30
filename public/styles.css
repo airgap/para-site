@@ -14,7 +14,7 @@
   --bg-elev: #080b1a;
   --rule: #141b35;
   --text: #e8e6dd;
-  --text-dim: #8a8b94;
+  --text-dim: #b8bbc9;
   --text-faint: #4a4d5a;
   /* Blend mode for chromatic overlays.
      - Dark mode uses `plus-lighter` — true linear-additive
@@ -844,8 +844,8 @@ body {
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  padding: 2.5rem 1.5rem;
-  gap: 2.5rem;
+  padding: 1.5rem 1rem 2.5rem;
+  gap: 1.6rem;
 }
 
 /* Very slight whole-page chromatic shimmer. Three soft brand-color
@@ -922,7 +922,7 @@ body {
 
 .splash-header {
   text-align: center;
-  max-width: 36rem;
+  max-width: 38rem;
 }
 
 .splash-header h1 {
@@ -1078,51 +1078,54 @@ body {
   margin: 0;
   font-family: var(--serif);
   font-style: italic;
-  font-size: 1.18rem;
+  font-size: 1.25rem;
   color: var(--text-dim);
   font-variation-settings:
     "opsz" 36,
     "SOFT" 50;
 }
 
-.brands-aside {
-  /* Tiny framing line above the brand cards: signals that the two
-     products are independent, so visitors don't read the side-by-
-     side card layout as "Language → Runtime stack." Quiet italic
-     serif matches the section-aside voice used elsewhere on the
-     splash without competing with the wordmark or the cards. */
-  margin: 0 0 0.1rem 0;
-  text-align: center;
-  font-family: var(--serif);
-  font-style: italic;
-  font-size: 0.95rem;
-  color: var(--text-dim);
-  font-variation-settings:
-    "opsz" 14,
-    "SOFT" 50;
-  letter-spacing: 0.01em;
-}
-
-.brands {
-  /* Stack the two product cards vertically so they don't visually
-     pair with the transpile demo's left/right pane layout
-     immediately above them. With the demo and the cards both being
-     two-column-side-by-side, the layout suggested "left card
-     describes left (pts) pane, right card describes right (js)
-     pane" — false, the cards are independent product doors. The
-     vertical stack reads as "menu of two products" instead. */
-  display: grid;
-  grid-template-columns: 1fr;
-  gap: 1rem;
-  width: 100%;
-  max-width: 28rem;
+.toplinks {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .4rem clamp(.9rem, 3vw, 2.2rem);
   justify-content: center;
+  font: 500 .9rem/1.9 var(--mono);
 }
-
+.toplinks a, .splash-footer a {
+  color: var(--text);
+  text-underline-offset: .35em;
+}
+.toplinks a:not(:hover, :focus-visible) { text-decoration: none; }
+.splash a:focus-visible, .splash button:focus-visible {
+  outline: 2px solid var(--text);
+  outline-offset: 4px;
+}
+.brands {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 1rem;
+  width: min(92vw, 1080px);
+}
+@media (max-width: 800px) {
+  .brands { grid-template-columns: 1fr; width: 100%; }
+  .toplinks { font-size: .8rem; }
+  .toplinks a:last-child { display: none; }
+}
+.brand-card.compiler {
+  --tint: var(--star-lib);
+  --tint-accent: #c8d9ff;
+}
+.brand-name small {
+  vertical-align: middle;
+  font: 500 .77rem/1.4 var(--mono);
+  letter-spacing: 0;
+  margin-inline-start: .3rem;
+}
 .brand-card {
   /* Per-card brand tint + a brighter "accent" used as a second
      color in the mesh background so the hover glow feels lit
-     rather than uniformly washed. Two brand cards (lang, runtime);
+     rather than uniformly washed. Three entry points;
      base tint defaults to lang and gets overridden by `.runtime`.
      The dots and hover-mesh tint stay brand-identity colors; the
      resting-state border uses the ghost palette so the cards read
@@ -1131,7 +1134,7 @@ body {
   --tint-accent: white;
   display: grid;
   grid-template-columns: 1fr;
-  grid-auto-rows: auto;
+  grid-template-rows: auto 1fr;
   column-gap: 0.7rem;
   row-gap: 0.18rem;
   align-items: baseline;
@@ -1259,7 +1262,6 @@ body {
 .brand-card:hover,
 .brand-card:focus-visible {
   transform: translateY(-2px);
-  outline: none;
   /* Box-shadow layer order MUST match the rest state declared on
      `.brand-card` above (same 7 slots, transparent placeholders
      swap to visible values). Without that index-by-index match,
@@ -1285,10 +1287,6 @@ body {
    of "brand mark." Solution: drop the column-1 affordance
    entirely and let the brand-name itself be the typographic
    anchor (styled below as a large Fraunces display caption). */
-.brand-dot {
-  display: none;
-}
-
 .brand-name {
   font-family: var(--serif);
   /* Pumped from 1.32rem → 1.95rem after dropping the column-1
@@ -1318,7 +1316,7 @@ body {
 .brand-role {
   font-family: var(--serif);
   font-style: italic;
-  font-size: 0.92rem;
+  font-size: 1rem;
   color: var(--text-dim);
   font-variation-settings:
     "opsz" 18,
@@ -1326,25 +1324,11 @@ body {
     "wght" 500;
 }
 
-.brand-meta {
-  font-size: 0.86rem;
-  line-height: 1.45;
-  color: var(--text-dim);
-  margin-top: 0.45rem;
-}
-.brand-meta code {
-  font-family: var(--mono);
-  font-size: 0.82rem;
-  color: var(--text);
-  background: color-mix(in srgb, var(--bg-elev) 50%, transparent);
-  padding: 0 4px;
-  border-radius: 3px;
-}
-
 .splash-footer {
   font-family: var(--mono);
-  font-size: 0.78rem;
-  color: var(--text-faint);
+  text-align: center;
+  font-size: .92rem;
+  color: var(--text);
 }
 .splash-footer a {
   color: inherit;

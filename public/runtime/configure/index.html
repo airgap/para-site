@@ -1,6 +1,7 @@
 <!doctype html>
 <html lang="en">
   <head>
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Configure your ParaBun build</title>
@@ -190,7 +191,8 @@
         <nav class="nav">
           <a href="/runtime/">home</a>
           <a href="/runtime/#runtime-modules">modules</a>
-          <a href="/runtime/#roadmap">roadmap</a>
+          <a href="/v9/">V9</a>
+          <a href="/docs/">docs</a>
           <a href="https://github.com/airgap/parabun" target="_blank" rel="noopener">github</a>
         </nav>
       </header>
@@ -202,9 +204,9 @@
       </p>
 
       <div class="config-banner">
-        <strong>Preview.</strong> The UI works today; the <code>--with</code> / <code>--without</code> build flags it
-        emits ship in a follow-up ParaBun release. Use this page now to plan the modules your app will need; the command
-        will work as soon as the runtime flags land.
+        <strong>Preview.</strong> The released compiler lacks the <code>--with</code>,
+        <code>--without</code> and <code>--minimal</code> options shown below.
+        Use <code>parabun build --compile app.ts</code> for the default module set.
       </div>
 
       <div class="config-summary">

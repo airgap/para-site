@@ -1,16 +1,14 @@
 ---
 title: Streaming ETL pipeline
-description: 10M-element pipeline with the |> operator + @lyku/para-simd primitives. Each |> step is one SIMD pass over the typed array. Native AVX2 / NEON in Parabun, WebAssembly SIMD elsewhere; ~5-6× faster than .map().reduce().
+description: Compare typed-array pipeline operations with an array-method baseline on ten million readings.
 ---
 
-A stream of 10M float readings, transformed through three SIMD operations and reduced to a sum. Built around the `|>` pipeline operator and `@lyku/para-simd`'s typed-array primitives — each `|>` is one pass over the buffer. Cross-runtime: native AVX2 / NEON when run in Parabun, WebAssembly SIMD in browsers, scalar fallback elsewhere.
-
-This is the example for "Para syntax that's actually faster than the equivalent JS." The `|>` operator isn't just sugar; the kernels it threads through are different code paths than the array-method baseline.
+This example transforms ten million floating-point readings and sums them. It uses the `para:simd` library built into ParaBun.
 
 ## src/etl.pjs
 
 ```pjs
-import simd from "@lyku/para-simd";
+import simd from "para:simd";
 
 const N = 10_000_000;
 const readings = new Float32Array(N);
@@ -41,20 +39,7 @@ console.log(`speedup: ${(naiveMs / dtMs).toFixed(1)}×`);
 
 ## What it does
 
-Measured on a desktop x86_64 (AVX2) with a Parabun release build:
-
-```
-SIMD pipeline: 53892371 in 28.10ms
-Naive .map().reduce(): 53892371 in 163.42ms
-speedup: 5.8×
-end-to-end throughput: 3.4 GB/s
-```
-
-Both paths produce the same numeric answer. The SIMD path is faster because:
-
-- Each kernel processes 4 floats per instruction (AVX2 packed-single)
-- No intermediate array allocations between stages — `mulScalar` writes back into a fresh buffer once, then `addScalar` writes into another, then `sum` reduces. Three buffers total vs the array-method version's 2× full reallocation per `.map`.
-- `Math.sum` over a typed array isn't a thing in standard JS — `.reduce((a, b) => a + b, 0)` carries the per-call function dispatch on every element.
+The two sums can differ slightly because the intermediate values use 32-bit floats and the reduction order can change. Compare the timings on the same host and input. The speedup varies with hardware and the runtime build.
 
 ## What's reactive and what isn't
 
@@ -74,7 +59,7 @@ Same code, harder to scan.
 parabun src/etl.pjs
 ```
 
-Cross-runtime — `npm install @lyku/para-simd` and run with Node. You won't get the AVX2 path (Node uses WebAssembly SIMD), but the pipeline still works and still beats `.map().reduce()` by ~3×.
+This sample uses ParaBun’s built-in `para:simd` and `Bun.nanoseconds()`. Other hosts require the source library and a different clock.
 
 ## Next steps
 

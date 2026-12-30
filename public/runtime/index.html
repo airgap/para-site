@@ -1,9 +1,10 @@
 <!doctype html>
 <html lang="en">
   <head>
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>ParaBun</title>
+    <title>ParaBun · Runtime and compiler for Para</title>
     <meta
       name="description"
       content="A fork of Bun with extra runtime modules: a worker pool, GPU kernels, SIMD primitives, V4L2 / ALSA capture, GGUF LLM inference, and statically-linked image / audio / CSV codecs."
@@ -63,7 +64,9 @@
             <a href="/libs/">libs</a>
             <a href="/lang/">lang</a>
             <a href="/runtime/" aria-current="page">runtime</a>
+            <a href="/v9/">V9</a>
             <a href="/docs/">docs</a>
+            <a href="/playground/">playground</a>
             <a href="/runtime/configure/">configure</a>
             <a href="https://github.com/airgap/parabun" target="_blank" rel="noopener">github</a>
           </nav>
@@ -71,51 +74,25 @@
       </header>
 
       <h1>ParaBun</h1>
-      <p class="lede">
-        The Para Runtime — one of three pieces of the
-        <a href="/">Para ecosystem</a> (Lib + Lang + Runtime). A fork of <a href="https://bun.com">Bun</a> that bundles
-        Para Lib, parses Para Lang natively, and adds native modules that don't exist outside the runtime:
-        <code>parabun:gpu</code> (libcuda + Metal FFI), <code>parabun:camera</code> (V4L2),
-        <code>parabun:audio</code> (ALSA + codecs + DSP), <code>parabun:image</code> (codecs + resize / blur / sharpen),
-        <code>parabun:gpio</code> / <code>parabun:i2c</code> / <code>parabun:spi</code> (Linux peripheral I/O), and
-        <code>parabun:llm</code> (Llama 3, Qwen2, BERT, Whisper, OpenAI-compatible HTTP).
-      </p>
-      <p class="lede">
-        Native modules are linked into the binary — no <code>node-gyp</code>, no CUDA toolkit install, no per-platform
-        native addon distribution. Plain <code>.ts</code> / <code>.js</code> files behave the same as upstream Bun.
-      </p>
-      <p class="lede">
-        Linux SBCs (Raspberry Pi 5, Jetson Orin), NUCs, and other devices running a real OS. Not microcontrollers —
-        JavaScriptCore alone exceeds an MCU's flash budget.
-      </p>
-      <p class="lede">
-        <a href="/libs/">Para Lib</a> — same packages, cross-runtime, zero native deps. <a href="/lang/">Para Lang</a> —
-        the <code>.pts</code> syntax, compiled to JS by any bundler.
-      </p>
-      <div class="install">
-        <span class="prompt">$</span>curl -fsSL https://raw.githubusercontent.com/airgap/parabun/main/install.sh | bash
-      </div>
-      <p class="caveat">
-        Linux and macOS. Windows build is in progress. <code>parabun self-update</code> refreshes an existing install
-        along with the VS Code extension.
-      </p>
-
-      <div class="install">
-        <span class="prompt">$</span>curl -fsSL
-        https://raw.githubusercontent.com/airgap/parabun/main/install-extension.sh | bash
-      </div>
-      <p class="caveat">
-        Installs the VS Code extension into any of <code>code</code>, <code>cursor</code>, or <code>kiro</code> found on
-        <code>$PATH</code>. The extension provides the <code>.pts</code> / <code>.pjs</code> TextMate grammar and an LSP
-        with hover, go-to-definition, purity diagnostics, memo hints, and operator documentation.
-      </p>
-
+      <p class="lede">Run a Para file directly or bundle it for Node and the browser.
+        ParaBun builds on <a href="https://bun.com">Bun</a> with a parser for
+        <a href="/lang/">Para syntax</a> and modules for inference, media and hardware.</p>
+      <p><a href="/docs/install-runtime/">Install ParaBun</a> for Linux x64 or Apple silicon.
+        The <a href="/docs/quickstart/">quickstart</a> uses the same program on two runtimes.</p>
+      <div class="install"><span class="prompt">$</span>parabun --revision</div>
+      <div class="install"><span class="prompt">$</span>parabun -e 'console.log("hello")'</div>
+      <p>Use <code>parabun build</code> to produce JavaScript. Your target needs every import left in the bundle.
+        <a href="/docs/architecture/">Check which imports travel with your code.</a></p>
+      <h2 id="compiler">Compiling ahead of time</h2>
+      <p>The <a href="/v9/">V9 preview</a> can package an executable or compile numeric functions
+        for native hosts and WebAssembly. The compiler is available in a development checkout.
+        You can run the compiled sample in your browser.</p>
+      <p><a href="/docs/rotor-mortis/">ROTOR MORTIS at 120 Hz</a> compares simulation time on Linux
+        and Android across seven arenas, including the cost of returning state to Godot.</p>
       <h2 id="stack">Module index</h2>
-      <p>
-        Grouped by what each module needs from the runtime. The first three groups are part of ParaBun. The fourth is
-        bundled here for convenience and also lives as cross-runtime npm packages — see
-        <a href="/libs/">Para Lib</a>.
-      </p>
+      <p>The first three groups use <code>parabun:*</code>. Device support depends on the host, drivers and build.
+        The last group uses built-in <code>para:*</code> modules.
+        Check <a href="/docs/install-libs/">npm availability</a> before targeting another runtime.</p>
 
       <div class="tiers" aria-label="ParaBun modules by what they require from the runtime">
         <div class="tier">
@@ -146,7 +123,7 @@
           </div>
         </div>
         <div class="tier">
-          <span class="tier-label">Para modules (bundled, but cross-runtime)</span>
+          <span class="tier-label">Built-in Para libraries</span>
           <div class="tier-row">
             <a class="mod-pill" href="/docs/signals/">para:signals</a>
             <a class="mod-pill" href="/docs/parallel/">para:parallel</a>
@@ -763,9 +740,9 @@
       <h2 id="roadmap">Roadmap</h2>
 
       <p>
-        Each module is gated by a compile-time feature flag. The
-        <a href="/runtime/configure">configurator</a> generates a <code>bun build --compile</code> invocation with only
-        the flags you select.
+        The <a href="/runtime/configure/">configurator</a> estimates binary size for a selection of modules.
+        Its module flags are a preview. The current release supports <code>parabun build --compile</code>
+        with the default module set.
       </p>
 
       <table class="bench" aria-label="ParaBun module roadmap">

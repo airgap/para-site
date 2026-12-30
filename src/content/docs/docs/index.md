@@ -1,23 +1,25 @@
 ---
 title: Para docs
-description: Para is two products. Lang is parse-time TypeScript syntax for pipelines, schemas, signals, and purity. Runtime (ParaBun) is a Bun fork with native modules for AI and device I/O. Neither requires the other.
+description: Start with a reactive program, choose where to run it, and try the V9 compiler preview.
 ---
 
-Para is two independent products:
+[Write your first program](/docs/quickstart/) to see how a score updates when its inputs change. You can also [explore syntax in the playground](/playground/) without installing a compiler.
 
-- **Lang** — parse-time TypeScript syntax. Purity (`pure`), error chains (`..>` / `..!` / `..&`), pipelines (`|>`), ranges (`a..b` / `a..=b`), reactive signals (`signal` / `derived` / `effect` / `when`), JSON Schema data shapes (`schema`), pattern matching (`match`), decimal literals (`0.1d`). Lowers to standard JavaScript at parse time — runs anywhere Node, Bun, Deno, or browsers run. Files end in `.pts` / `.ptsx` (or `.pjs` / `.pjsx` over plain JS).
-- **Runtime (ParaBun)** — a fork of Bun with native modules linked into the binary: `parabun:llm` (CUDA / Metal inference), `parabun:speech` (Whisper STT + Piper TTS), `parabun:vision`, `parabun:gpu`, `parabun:camera`, `parabun:audio`, `parabun:gpio` / `i2c` / `spi`. Built for using one machine's hardware fully — single-node multi-GPU is in scope; distributed is not.
+## Choose a starting point
 
-Neither requires the other. Lang compiles to JS that runs on stock Bun / Node / Deno; Runtime runs vanilla `.ts` / `.js` without any Para syntax. Pick one, both, or neither — they share a name because the design decisions reinforce each other, not because they depend on each other.
+| Goal | Start here |
+| --- | --- |
+| Learn the syntax in `.pts` and `.pjs` files | [Language reference](/docs/language/) |
+| Run a script or build a bundle | [Install ParaBun](/docs/install-runtime/) |
+| Use the libraries in an existing JavaScript app | [Packages and dependencies](/docs/install-libs/) |
+| Create a reactive interface | [Components with .pui](/docs/pui/) |
+| Use the camera, GPU or audio devices | [ParaBun modules](/runtime/#stack) |
+| Compile a numeric function to native code or WebAssembly | [V9 preview](/v9/) |
 
-Try Lang in the browser at the **[Playground](/playground/)** — no install needed.
+## From source to a running application
 
-## Sections
+ParaBun understands Para syntax and runs JavaScript. You can deploy a JavaScript bundle to a different host if it supports the bundle’s dependencies. The [architecture guide](/docs/architecture/) explains what to check.
 
-- **[Install (Lang)](/docs/install-libs/)** — compile `.pts` to JS plus the `@lyku/para-*` runtime packages (cross-runtime: Node / Bun / Deno / browsers).
-- **[Install (Runtime)](/docs/install-runtime/)** — single-script install for ParaBun on Linux / macOS.
-- **[Language reference](/docs/language/)** — every Lang extension with the JavaScript it desugars to.
-- **[Components (.pui)](/docs/pui/)** — Para's component filetype: setup, the declaration surface (`prop`/`signal`/`source`/sync), HMR, and `pui-check`.
-- **[Architecture](/docs/architecture/)** — how `@lyku/para-*` (cross-runtime npm) and `parabun:*` (native Runtime) split, with the full module index.
-- **Modules** — API references in the sidebar. Cross-runtime: `@lyku/para-schema` · `signals` · `sync` · `kit` · `parallel` · `arena` · `lifecycle` · `simd` · `csv` · `arrow` · `rtp` · `mcp`. Runtime-only: `parabun:llm` · `speech` · `vision` · `image` · `video` · `audio` · `camera` · `gpu` · `gpio` · `i2c` · `spi` · `assistant`. Plus `@lyku/para-pipeline` and `@lyku/para-decimal` which back Lang's `|>` operator and `Nd`-literal features.
-- **Examples** — worked projects across [frontend](/docs/examples/frontend/), [backend](/docs/examples/backend/), [edge](/docs/examples/edge/), [IoT](/docs/examples/iot-waterer/), [voice assistants](/docs/examples/voice-assistant/), and more.
+The [worked examples](/docs/examples/) cover browsers, a WebSocket server, Workers and hardware. For a measured comparison of three simulation backends, see [ROTOR MORTIS at 120 Hz](/docs/rotor-mortis/).
+
+The [draft specification](/spec/) describes language design and proposed behavior. Use the guides above to check what runs today.

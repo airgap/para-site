@@ -1,20 +1,25 @@
 ---
-title: Install
-description: Single-script install on Linux and macOS. Windows is in progress.
+title: Install ParaBun
+description: Install a released binary, check its revision and run a Para program.
 ---
 
+The [release checked with these examples](https://github.com/airgap/parabun/releases/tag/parabun-c1547de7ef) includes Linux x64 and macOS arm64 builds. For the latest release, download and review the [installer](https://github.com/airgap/parabun/blob/main/install.sh), then run it.
+
 ```bash
-curl -fsSL https://raw.githubusercontent.com/airgap/parabun/main/install.sh | bash
+curl -fsSL https://raw.githubusercontent.com/airgap/parabun/main/install.sh -o install.sh
+bash install.sh
 ```
 
 The install script downloads a prebuilt binary (`parabun`) and the matching VS Code / Cursor / Kiro extension, drops them under `~/.parabun/`, and adds the binary to your shell `$PATH`.
 
-After installing, verify:
+Open a new terminal and check the installed revision.
 
 ```bash
-parabun --version
+parabun --revision
 parabun -e 'console.log("hello")'
 ```
+
+Try [your first Para program](/docs/quickstart/). The [V9 preview](/v9/) requires a separate development checkout.
 
 ## Editor extension
 
@@ -34,7 +39,7 @@ The script picks up whichever IDE binaries are on `$PATH` and installs the exten
 
 ## Updating
 
-`parabun self-update` pulls the latest release and refreshes the editor extension at the same time. There is no semver-style channel split today; the install script tracks `main`.
+Check the [release list](https://github.com/airgap/parabun/releases) for a newer binary. The installer downloads the latest release by default. Record `parabun --revision` before and after updating to identify the compiler used by a build.
 
 ## Uninstall
 
@@ -59,10 +64,10 @@ bun run build:release  # release build at ./build/release/bun
 
 ## Platform support
 
-| Platform | Status | Notes |
-| --- | --- | --- |
-| Linux x86_64 | shipped | Primary development target. CUDA + V4L2 + ALSA backends. |
-| macOS arm64 | shipped | Metal kernels (parity with CUDA still in progress for some ops). |
-| macOS x86_64 | shipped | Same as arm64 minus Metal (falls back to CPU). |
-| Linux arm64 (Jetson, Pi 5) | shipped | CUDA on Jetson; CPU + V4L2 elsewhere. |
-| Windows | in progress | Build runs; runtime stabilization underway. |
+| Platform | Prebuilt binary in `parabun-c1547de7ef` |
+| --- | --- |
+| Linux x86-64 | `parabun-linux-x64` |
+| macOS arm64 | `parabun-macos-arm64` |
+| Linux arm64, macOS x86-64, Windows | No asset in this release |
+
+A binary for a platform does not guarantee that a specific device or acceleration backend is available. See the [module index](/runtime/#stack).

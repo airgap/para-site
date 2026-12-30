@@ -1,0 +1,74 @@
+<fieldset class="energy" disabled>
+  <legend>Sample values</legend>
+  <div class="samples">
+    {[1, 2, 3, 4].map((n) => (
+      <div>
+        <label for={"sample-" + n}>Sample {n}</label><output>{n}</output>
+        <input id={"sample-" + n} type="range" min="-10" max="10" value={n} />
+      </div>
+    ))}
+  </div>
+  <div class="result">
+    <strong>Sum of squares</strong>
+    <output id="sum" aria-live="polite">Loading…</output>
+    <button type="button">Reset</button>
+  </div>
+</fieldset>
+<noscript>Enable JavaScript to try the WebAssembly example.</noscript>
+
+<script>
+  const group = document.querySelector<HTMLFieldSetElement>(".energy")!;
+  const controls = Array.from(group.querySelectorAll("input"));
+  const readings = group.querySelectorAll<HTMLOutputElement>(".samples output");
+  const sum = group.querySelector<HTMLOutputElement>("#sum")!;
+
+  async function start() {
+    const response = await fetch("/v9/energy.wasm");
+    if (!response.ok) throw new Error(`energy.wasm returned ${response.status}`);
+    const { instance } = await WebAssembly.instantiate(await response.arrayBuffer());
+    const { memory, __heap_base, energy } = instance.exports as {
+      memory: WebAssembly.Memory;
+      __heap_base: WebAssembly.Global;
+      energy(offset: number, count: number): number;
+    };
+    memory.grow(1);
+    const values = new Float64Array(memory.buffer, Number(__heap_base), controls.length);
+    function calculate() {
+      for (const [i, input] of controls.entries()) {
+        values[i] = input.valueAsNumber;
+        readings[i].value = input.value;
+      }
+      sum.value = String(energy(values.byteOffset, values.length));
+    }
+    group.addEventListener("input", calculate);
+    group.querySelector("button")!.addEventListener("click", () => {
+      for (const input of controls) input.value = input.defaultValue;
+      calculate();
+    });
+    calculate();
+    group.disabled = false;
+  }
+  start().catch((error) => {
+    sum.value = "Unable to load the WebAssembly demo.";
+    throw error;
+  });
+</script>
+
+<style>
+  .energy {
+    min-width: 0;
+    border: 1px solid var(--sl-color-gray-5);
+    background: var(--sl-color-bg-sidebar);
+    border-radius: .9rem;
+    padding: 1rem 1.25rem;
+  }
+  legend { font-weight: 600; padding: 0 .5rem; }
+  .samples { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 7rem), 1fr)); gap: 1rem; }
+  .energy :is(.samples, .samples div, label, input, output, button, strong) { margin: 0; }
+  .samples div { display: grid; grid-template-columns: 1fr auto; align-items: center; font-size: .9rem; }
+  input { width: 100%; min-height: 2rem; accent-color: var(--sl-color-text-accent); grid-column: span 2; }
+  output { font: 600 1rem var(--sl-font-mono); color: var(--sl-color-text-accent); }
+  .result { display: flex; align-items: center; gap: 1rem; flex-wrap: wrap; border-top: 1px solid var(--sl-color-gray-5); padding-top: 1rem; }
+  #sum { font-size: 1.45rem; }
+  .result button { margin-inline-start: auto; cursor: pointer; font: inherit; padding: .25rem .8rem; border-radius: 2rem; background: transparent; color: inherit; border: 1px solid var(--sl-color-gray-3); }
+</style>

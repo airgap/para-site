@@ -1,6 +1,7 @@
 <!doctype html>
 <html lang="en">
   <head>
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>Para Lib — TypeScript libraries (signals, parallel, csv, arrow, mcp, …)</title>
@@ -49,30 +50,22 @@
             <a href="/libs/" aria-current="page">libs</a>
             <a href="/lang/">lang</a>
             <a href="/runtime/">runtime</a>
+            <a href="/v9/">V9</a>
             <a href="/docs/">docs</a>
+            <a href="/playground/">playground</a>
             <a href="https://github.com/airgap/parabun" target="_blank" rel="noopener">github</a>
           </nav>
         </div>
       </header>
 
-      <h1>Para Lib</h1>
-      <p class="lede">
-        Eight <code>@lyku/para-*</code> library modules: <code>signals</code>, <code>parallel</code>, <code>arena</code>,
-        <code>simd</code>, <code>csv</code>, <code>arrow</code>, <code>rtp</code>, <code>mcp</code>. Pure JS / Wasm, no
-        native deps. Runs on Node, Bun, Deno, browsers, Cloudflare Workers — anywhere V8 or JSC runs.
-      </p>
-      <p class="lede">
-        The optional <a href="/lang/"><code>.pts</code> syntax</a> desugars to imports from these packages.
-        <a href="/runtime/">ParaBun</a> bundles them and adds GPU / hardware modules.
-      </p>
-
+      <h1>Para libraries</h1>
+      <p class="lede">Use signals in plain JavaScript, validate inputs with schemas, or share state through sync.
+        <a href="/docs/quickstart/">Try a score counter</a> with the published signals package.</p>
       <h2 id="install">Install</h2>
-      <p>The signals package is published on npm:</p>
-      <div class="install"><span class="prompt">$</span>npm install @lyku/para-signals</div>
-      <p>
-        The other seven modules on this page are not yet published on public npm (verified 2026-10-12). Use the source workspace or ParaBun’s bundled modules where available. Package availability and build instructions live in
-        the <a href="/docs/install-libs/">install guide</a>.
-      </p>
+      <div class="install"><span class="prompt">$</span>npm install @lyku/para-signals @lyku/para-schema @lyku/para-sync</div>
+      <p>This page also covers source packages. Parallel, arena, SIMD, CSV, Arrow, RTP and MCP are available
+        as <code>para:*</code> imports in <a href="/runtime/">ParaBun</a>. For other runtimes,
+        check the <a href="/docs/install-libs/">package list</a> before using the examples below.</p>
 
       <h2 id="libraries">Libraries</h2>
 

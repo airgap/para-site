@@ -17,6 +17,7 @@ import parabunInjectGrammar from "./src/grammars/parabun-inject.tmLanguage.json"
 const docsRoot = "/docs";
 const guides = [
   { label: "Para docs", link: `${docsRoot}/` },
+  { label: "First program", link: "/docs/quickstart/" },
   { label: "Install (libs)", link: `${docsRoot}/install-libs/` },
   { label: "Install (runtime)", link: `${docsRoot}/install-runtime/` },
   { label: "Language reference", link: `${docsRoot}/language/` },
@@ -36,6 +37,7 @@ const examples = [
   { label: "Multi-plant waterer", link: `${docsRoot}/examples/iot-waterer/` },
   { label: "GPIO over HTTP + SSE", link: `${docsRoot}/examples/iot-http-state/` },
   { label: "Voice assistant", link: `${docsRoot}/examples/voice-assistant/` },
+  { label: "Voice assistant + MCP", link: "/docs/examples/voice-assistant-mcp/" },
   { label: "Smart camera", link: `${docsRoot}/examples/camera-motion/` },
   { label: "Streaming ETL", link: `${docsRoot}/examples/streaming-etl/` },
   { label: "Parquet ETL", link: `${docsRoot}/examples/parquet-etl/` },
@@ -90,7 +92,7 @@ const specPages = [
 // same worker. Old bookmarks still work via this 301.
 const legacyParabunRedirects = {
   "/configure": "/runtime/configure/",
-  "/configure/": "/runtime/configure/",
+  "/docs/v9": "/v9/",
 };
 
 export default defineConfig({
@@ -100,12 +102,19 @@ export default defineConfig({
     starlight({
       title: "Para",
       description:
-        "A portable JavaScript dialect with reactive signals, edge-triggered handlers, ranges, pipelines, and purity. Compile with bun build, run anywhere V8/JSC runs.",
+        "Learn Para syntax, run code with ParaBun, and explore native and WebAssembly compilation with V9.",
       social: [{ icon: "github", label: "GitHub", href: "https://github.com/airgap/parabun" }],
       customCss: ["./src/styles/parabun.css"],
       components: { SiteTitle: "./src/components/SiteTitle.astro" },
       sidebar: [
         { label: "Guides", items: guides },
+        {
+          label: "V9 compiler preview",
+          items: [
+            { label: "Compile a numeric kernel", link: "/v9/" },
+            { label: "ROTOR MORTIS at 120 Hz", link: "/docs/rotor-mortis/" },
+          ],
+        },
         { label: "Examples", items: examples },
         {
           label: "Lib modules (cross-runtime)",
@@ -149,6 +158,7 @@ export default defineConfig({
             // renders as plain text, which suits grammar productions.)
             para: "parabun-ts",
             pui: "parabun-tsx",
+            ebnf: "txt",
           },
         },
         // Tokyo Night for the night-sky default — slate background with

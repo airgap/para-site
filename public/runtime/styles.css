@@ -10,8 +10,8 @@
   --rule: #2e181c;
   --rule-strong: #422530;
   --text: #efdcd8;
-  --text-dim: #a4837f;
-  --text-faint: #553f3c;
+  --text-dim: #d2b5b1;
+  --text-faint: #b49b97;
   /* Stellar-spectrum trinity. /runtime is the red star — matches
      the umbrella's Runtime card. */
   --star-lib: #6db4ff;
@@ -36,7 +36,7 @@
   --rule-strong: #b8af9a;
   --text: #1a1812;
   --text-dim: #5e574a;
-  --text-faint: #94897a;
+  --text-faint: #70604c;
   --star-lib: #1a4880;
   --star-lang: #047857;
   --star-runtime: #b94a1f;

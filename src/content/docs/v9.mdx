@@ -1,0 +1,76 @@
+---
+title: V9 compiler preview
+description: Run a real WebAssembly kernel, build native libraries, and learn how the experimental V9 backend fits into ParaBun.
+---
+
+import { Code } from "@astrojs/starlight/components";
+import Energy from "../../components/Energy.astro";
+import energy from "../../examples/energy.pts?raw";
+import app from "../../examples/app.pts?raw";
+
+V9 is an experimental ahead-of-time compiler backend for ParaBun. A program can keep its JavaScript runtime for objects, modules and I/O while moving a numerical function into native code or WebAssembly.
+
+**Availability** — You can run the compiled example below in a browser. Rebuilding it requires the development checkout containing `packages/para-v9`. The public ParaBun installer does not include the `v9` workspace script. There is no public npm install for this preview.
+
+## Try the compiled function
+
+This function squares each sample and adds the results. Each slider writes one double into WebAssembly memory. The result comes from the exported `energy` function in the [compiled module](/v9/energy.wasm).
+
+<Energy />
+
+<Code code={energy} title="energy.pts" lang="pts" />
+
+Start with the same code you would write for the [JavaScript target](/docs/quickstart/). The compiler bundles the module, follows the functions called by the named export and lowers the supported operations to C++20.
+
+## Build from a V9 checkout
+
+Run these commands from the ParaBun repository root with the workspace dependencies installed. Save `energy.pts` there. The build driver requires Node and a ParaBun binary with the Para parser. Use a C++20 Clang toolchain for native builds and include `wasm-ld` for Wasm. Set `CXX` if the compiler is outside your path.
+
+```sh
+parabun run v9 energy.pts --emit wasm --buffer energy.values -o energy.wasm
+```
+
+The bundler erases type annotations. The `--buffer` flag identifies which exported parameter receives a slice. Without that declaration V9 treats parameters as scalars.
+
+<table>
+  <thead><tr><th scope="col">Output</th><th scope="col">Use</th></tr></thead>
+  <tbody>
+    <tr><th scope="row"><code>--emit cpp</code></th><td>Inspect a self-contained C++ translation unit.</td></tr>
+    <tr><th scope="row"><code>--emit object</code></th><td>Link the compiled functions into a native host.</td></tr>
+    <tr><th scope="row"><code>--emit shared</code></th><td>Call a shared library through a C interface.</td></tr>
+    <tr><th scope="row"><code>--emit wasm</code></th><td>Instantiate a freestanding wasm32 module.</td></tr>
+    <tr><th scope="row"><code>--emit exe</code> (default)</th><td>Bundle a Para application and pass it through ParaBun’s <code>--compile --aot</code> path.</td></tr>
+  </tbody>
+</table>
+
+### Call from a native host
+
+```sh
+parabun run v9 energy.pts --emit shared --buffer energy.values -o energy.so
+```
+
+On Linux the C signature for this example is `double energy(double *values, unsigned length)`. Supply a valid, aligned array of doubles. The length is the number of elements. An object build uses the same calling convention.
+
+### Embed a kernel in an executable
+
+Save the host code as `app.pts`. The driver supplies `v9-kernel` during the build. It embeds one WebAssembly module and creates one instance.
+
+<Code code={app} title="app.pts" lang="pts" />
+
+```sh
+parabun run v9 app.pts --kernel energy.pts --buffer energy.values -o app
+./app
+```
+
+The program prints `30`. Use a ParaBun build that supports `--compile --aot` for this step. The executable retains the runtime, so its size and startup costs differ from a standalone kernel.
+
+## The numeric interface
+
+- Use named exports with numeric inputs and results. Scalars are 64-bit floats. Numeric comparisons produce zero or one.
+- Wasm takes a byte offset and a 32-bit element count for each buffer. Allocate space first, recreate views after growing memory and pass the correct length. Invalid or fractional indices trap.
+- The example needs no imports. For kernels using math functions, supply the requested functions under `env`. For remainder, provide `env.fmod` with JavaScript’s `%` behavior.
+- The numeric path handles loops, branches, arithmetic, static calls, recursion and selected math functions. Keep dynamic objects, async work and I/O in the host. Unsupported operations produce build errors against the bundled source.
+
+## Decide what to compile
+
+Measure the original code, compare outputs on identical inputs and include the cost of transferring data. Small functions can cost more to call across a boundary than they save. In [ROTOR MORTIS](/docs/rotor-mortis/) the experiment moved the whole simulation step behind a single call and kept rendering in Godot.

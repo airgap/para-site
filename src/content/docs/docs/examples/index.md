@@ -3,14 +3,14 @@ title: Examples
 description: Worked Para projects across host environments and use cases — frontend, backend, edge, IoT, voice, data engineering, vision.
 ---
 
-Each example is a complete project with file layout, source, build commands, and run notes. Pick one near your problem shape; every page links to the relevant module docs at the bottom.
+Start with [a reactive score counter](/docs/quickstart/) or [a numeric WebAssembly kernel](/v9/). The [ROTOR MORTIS case study](/docs/rotor-mortis/) covers the cost of a real game simulation across three backends.
 
 ## By host environment
 
 - **[Frontend](/docs/examples/frontend/)** — todo list with reactive DOM updates. Vite + vanilla DOM. Output is static.
 - **[Live dashboard](/docs/examples/live-dashboard/)** — fullstack sync in SvelteKit: keyed channels, a live typed query, an optimistic `mutate`, and a polled server aggregate, through `para-kit`'s emit + SSE loop.
 - **[Backend](/docs/examples/backend/)** — WebSocket server with per-connection signals and an SSE stats endpoint. Node 18+.
-- **[Edge](/docs/examples/edge/)** — Durable Object rate limiter with `when` blocks for once-per-window alerts. Cloudflare Workers.
+- **[Edge](/docs/examples/edge/)** — Durable Object rate limiter with one alert per threshold crossing. Cloudflare Workers.
 
 ## IoT and hardware
 
@@ -25,20 +25,12 @@ Each example is a complete project with file layout, source, build commands, and
 
 ## Data engineering
 
-- **[Streaming ETL](/docs/examples/streaming-etl/)** — 10M-element `|>` pipeline with SIMD primitives. ~5-6× over `.map().reduce()`. Cross-runtime.
+- **[Streaming ETL](/docs/examples/streaming-etl/)** — 10M-element `|>` pipeline with SIMD primitives. Compare with `.map().reduce()` on your machine.
 - **[Parquet ETL](/docs/examples/parquet-etl/)** — synthesize 50K events, write Parquet with bloom filters, demonstrate row-group skip on targeted queries. Cross-runtime.
 
 ## Setup
 
-```bash
-# Install the @lyku/para-* packages your code uses, e.g.:
-npm install @lyku/para-signals @lyku/para-parallel @lyku/para-arrow
-
-# .pts / .pjs files compile with parabun build:
-parabun build src/main.pts --outfile dist/main.js
-```
-
-Compiled output is standard JavaScript with `import "@lyku/para-foo"` statements — bundlers resolve those through `node_modules` with no additional config.
+[Install ParaBun](/docs/install-runtime/) and check the [published packages](/docs/install-libs/) for your project. Browser and server examples include a package manifest. Hardware examples need the named devices and a compatible build. The dashboard uses the ParaKit source workspace.
 
 ## Build targets
 
@@ -48,4 +40,22 @@ Compiled output is standard JavaScript with `import "@lyku/para-foo"` statements
 | Backend / Node | `--target node` | `node dist/...` |
 | Edge / Workers | `--target browser` | Wrangler |
 | IoT / voice / vision | (Parabun-only) | `parabun src/...` |
-| Data ETL | any target | any host |
+| Data ETL | built-in libraries | ParaBun |
+
+## How we test the examples
+
+The [site repository](https://github.com/airgap/para-site) builds these pages and checks the examples on pushes and pull requests. The suite runs the quickstart, data pipelines, WebSocket servers and local Worker. Chromium exercises the frontend, playground, WebAssembly demo and case study. Device and model examples receive compile checks only. For the dashboard, we verify server extraction and compile the component with the [Para workspace preprocessor](https://github.com/airgap/para/tree/4ffb728d9d0245f2c1046529268714a7ed13cf69/packages/para-preprocess).
+
+To run the suite on Linux, use Node 24, Bun 1.3.5, the [tested ParaBun release](/docs/install-runtime/) and a checkout of that Para revision. Run these commands from the site repository.
+
+```sh
+bun install --frozen-lockfile
+node_modules/.bin/playwright install --with-deps chromium
+PARA_SOURCE=/path/to/para PARABUN=/path/to/parabun bun run test
+```
+
+The public tests compare the checked-in WebAssembly module with JavaScript built from the same source. To regenerate all five V9 outputs and compare the native, WebAssembly and executable results, use a [V9 development checkout](/v9/#build-from-a-v9-checkout) with Python 3 installed.
+
+```sh
+V9_ROOT=/path/to/parabun-source PARABUN=/path/to/development-binary bun run test:v9
+```

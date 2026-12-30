@@ -1,0 +1,60 @@
+---
+import { readFileSync } from "node:fs";
+
+const arenas = {maw: "The Maw", eclipse: "Eclipse", foundry: "The Foundry", dynamo: "Dynamo", garden: "Rotgarden", mill: "Marrow Mill", crypt: "The Crypt"};
+const hosts = { desktop: "Linux", mobile: "Android · DeX" };
+const engines = { v9: "V9", v8: "V8", gd: "GDScript" };
+const [header, ...lines] = readFileSync("public/benchmarks/rotor-mortis.csv", "utf8").trim().split("\n");
+const keys = header.split(",");
+const matches = lines.map(line => {
+  const fields = line.split(",");
+  return Object.fromEntries(keys.map((key, index) => [key, fields[index]]));
+}).filter(row => row.run === "comparison");
+
+function perTick(host: string, arena: string, engine: string) {
+  const rows = matches.filter(row => row.device === host && row.stage === arena && row.engine === engine);
+  if (rows.length !== 2) throw new Error(`Expected two matches for ${host}/${arena}/${engine}`);
+  return rows.reduce((us, row) => us + Number(row.sim_total), 0) / rows.reduce((ticks, row) => ticks + Number(row.sim_n), 0);
+}
+const scale = Math.max(...matches.map(row => perTick(row.device, row.stage, row.engine)));
+---
+<section class="timings" aria-label="Simulation time by arena">
+  <fieldset>
+    <legend>Mean microseconds per simulation tick</legend>
+    <input type="radio" id="desktop" name="host" checked /><label for="desktop">Linux</label>
+    <input type="radio" id="mobile" name="host" /><label for="mobile">Android · DeX</label>
+    {Object.entries(hosts).map(([host, platform]) => (
+      <table class={host} aria-label={platform}>
+        <thead><tr><th scope="col">Arena</th>{Object.values(engines).map(engine => <th scope="col">{engine}</th>)}</tr></thead>
+        <tbody>{Object.entries(arenas).map(([stage, name]) => (
+          <tr>
+            <th scope="row">{name}</th>
+            {Object.keys(engines).map(engine => {
+              const us = perTick(host, stage, engine);
+              return <td class={engine}>{us.toFixed(1)}<span style={`width:${100 * us / scale}%`}></span></td>;
+            })}
+          </tr>
+        ))}</tbody>
+      </table>
+    ))}
+    <p>Shorter bars mean less time per tick. Both devices share the same scale.</p>
+  </fieldset>
+</section>
+
+<style>
+  .timings fieldset { min-width: 0; padding: 0; border: 0; }
+  legend { font-size: 1.05rem; font-weight: 650; margin-bottom: 1em; }
+  input { position: absolute; opacity: 0; width: 1px; }
+  label { cursor: pointer; padding: .45rem .85rem; border-radius: 1.5rem; font-size: .9rem; }
+  input:checked + label { background: var(--sl-color-text-accent); color: var(--sl-color-bg); }
+  input:focus-visible + label { outline: 2px solid currentColor; outline-offset: 3px; }
+  #desktop:checked ~ .mobile, #mobile:checked ~ .desktop { display: none; }
+  .timings table { display: table; width: 100%; table-layout: fixed; margin-block: 1rem 0; font-size: clamp(.79rem, 1.8vw, .98rem); }
+  .timings :is(td,th) { padding: .58rem .35rem; text-align: right; vertical-align: middle; line-height: 1.35; }
+  .timings th:first-child { width: 31%; padding-left: 0; text-align: left; }
+  td { font-family: var(--sl-font-mono); font-variant-numeric: tabular-nums; }
+  td span { display: block; height: .35rem; margin: .32rem 0 0 auto; border-radius: 2px; background: var(--sl-color-gray-3); }
+  .v9 span { background: light-dark(#08705a, #64e0bb); }
+  .v8 span { background: light-dark(#465aba, #9aaeff); }
+  .timings p { font-size: .9rem; }
+</style>

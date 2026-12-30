@@ -1,0 +1,57 @@
+name: Documentation examples
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+  schedule:
+    - cron: '27 9 * * 1'
+
+permissions:
+  contents: read
+
+jobs:
+  examples:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    env:
+      ASTRO_TELEMETRY_DISABLED: '1'
+      WRANGLER_SEND_METRICS: 'false'
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '24'
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: '1.3.5'
+      - name: Install the site and browser
+        run: |
+          bun install --frozen-lockfile
+          node_modules/.bin/playwright install --with-deps chromium
+      - name: Get the dashboard preprocessor
+        run: |
+          rev=4ffb728d9d0245f2c1046529268714a7ed13cf69
+          curl -fsSL --retry 3 "https://codeload.github.com/airgap/para/tar.gz/$rev" -o "$RUNNER_TEMP/para.tgz"
+          tar -xzf "$RUNNER_TEMP/para.tgz" -C "$RUNNER_TEMP" "para-$rev/packages/para-preprocess/src"
+          echo "PARA_SOURCE=$RUNNER_TEMP/para-$rev" >> "$GITHUB_ENV"
+      - name: Verify and install ParaBun
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          url=https://github.com/airgap/parabun/releases/download/parabun-c1547de7ef/parabun-linux-x64
+          digest=sha256:e9381caf9fc14cd03b9d3f289252b42c29f4e138dfbbdf92221cce67d00ba868
+          if [[ "$GITHUB_EVENT_NAME" == schedule ]]; then
+            asset=$(gh api repos/airgap/parabun/releases/latest --jq '.assets[] | select(.name=="parabun-linux-x64") | [.browser_download_url,.digest] | @tsv')
+            read -r url digest <<< "$asset"
+          fi
+          [[ "$digest" =~ ^sha256:[a-f0-9]{64}$ ]]
+          curl -fsSL --retry 3 "$url" -o "$RUNNER_TEMP/parabun"
+          echo "${digest#sha256:}  $RUNNER_TEMP/parabun" | sha256sum --check -
+          chmod +x "$RUNNER_TEMP/parabun"
+          "$RUNNER_TEMP/parabun" --revision
+          echo "PARABUN=$RUNNER_TEMP/parabun" >> "$GITHUB_ENV"
+      - name: Build the site and test its examples
+        run: bun run test

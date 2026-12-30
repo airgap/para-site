@@ -1,6 +1,6 @@
 ---
-title: Install
-description: Compile .pts / .pjs files with parabun build, install the @lyku/para-* npm packages your code uses, ship to any JavaScript runtime.
+title: Install Para libraries
+description: Compile .pts / .pjs files with parabun build, install the @lyku/para-* npm packages your code uses, check the output for your target.
 ---
 
 Para is a parse-time syntax extension over TypeScript. The `.pts` parser lives in the [ParaBun](/runtime) fork of Bun — mainline Bun does not recognize the syntax. To use Para on a host that isn't ParaBun itself, you need two things:
@@ -10,7 +10,7 @@ Para is a parse-time syntax extension over TypeScript. The `.pts` parser lives i
 
 Generated code may import `@lyku/para-*` runtime packages and helpers. Confirm that every emitted dependency is available for your target; the published standalone compiler and ParaBun do not have identical coverage.
 
-A standalone `@lyku/para-transpile` npm package (no ParaBun required) ships as a pre-release — it covers the core Lang operator surface and powers the site's [playground](/playground). ParaBun remains the canonical, full-surface build host (the schema forms and `.pui` pipeline live there); runtime hosts do not need the compiler when all emitted runtime dependencies are available.
+A standalone `@lyku/para-transpile` npm package (no ParaBun required) ships as a pre-release — it covers the core Lang operator surface and powers the site's [playground](/playground). ParaBun remains the canonical, full-surface build host (use the [component preprocessor](/docs/pui/) for `.pui` files); runtime hosts do not need the compiler when all emitted runtime dependencies are available.
 
 ## 1. Install ParaBun on the build host
 
@@ -22,7 +22,7 @@ This installs the `parabun` binary (with `pb` as a short alias) into `~/.parabun
 
 ## 2. Install the runtime packages
 
-The following packages are published on public npm (verified 2026-10-12):
+The following packages are published on public npm (verified 2026-12-30):
 
 ```bash
 npm install @lyku/para-schema @lyku/para-signals @lyku/para-sync
@@ -41,6 +41,8 @@ The public npm registry does **not** currently contain `@lyku/para-kit`, `@lyku/
 `@lyku/para-pipeline` provides collection combinators used in pipeline examples. It is not a transitive dependency of `@lyku/para-transpile`. The standalone compiler can also emit `bun:wrap` helper imports for ranges, decimals, and other forms; those imports require ParaBun or a compatible runtime shim and do not resolve in stock Node or a browser by themselves.
 
 The cross-runtime packages are JavaScript / Wasm libraries. Package availability and helper resolution still need to be checked for the target runtime.
+
+The [component setup](/docs/pui/) uses `@lyku/para-preprocess` and `@lyku/para-check`, both published as prereleases.
 
 ## 3. Build
 
@@ -62,4 +64,4 @@ The script installs into any of `code`, `cursor`, or `kiro` it finds on `$PATH`.
 
 ## Platform notes
 
-The build step (Bun + bundler) runs on Linux, macOS, and Windows. Choose a runtime supported by every emitted dependency. JavaScript syntax compatibility alone does not establish compatibility with native modules or compiler helpers.
+See [ParaBun builds](/docs/install-runtime/#platform-support) for prebuilt platforms. Choose a runtime supported by every emitted dependency. JavaScript syntax compatibility alone does not establish compatibility with native modules or compiler helpers.

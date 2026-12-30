@@ -11,7 +11,6 @@ A todo list using Para against the vanilla DOM, built with Vite. Demonstrates `s
 my-todo/
 ├── index.html
 ├── src/main.pjs
-├── vite.config.js
 └── package.json
 ```
 
@@ -31,7 +30,7 @@ my-todo/
     <ul id="list"></ul>
     <p id="count"></p>
     <p id="toast" hidden>all done</p>
-    <script type="module" src="./src/main.pjs"></script>
+    <script type="module" src="./main.js"></script>
   </body>
 </html>
 ```
@@ -67,21 +66,21 @@ filterEl.addEventListener("change", () => {
   filter = filterEl.value;
 });
 
-// Effect for the list — long body, multiple template lines. Effect
-// blocks are the right shape when the body isn't a single sink.
 effect {
-  list.innerHTML = visible
-    .map(t => `
-      <li data-id="${t.id}">
-        <input type="checkbox" ${t.done ? "checked" : ""} />
-        <span class="${t.done ? "done" : ""}">${t.text}</span>
-      </li>
-    `).join("");
+  list.replaceChildren(...visible.map(t => {
+    const li = document.createElement("li");
+    li.dataset.id = String(t.id);
+    const box = document.createElement("input");
+    box.type = "checkbox";
+    box.checked = t.done;
+    const text = document.createElement("span");
+    text.className = t.done ? "done" : "";
+    text.textContent = t.text;
+    li.append(box, text);
+    return li;
+  }));
 }
 
-// Single-sink reactive bindings. Each `A ~> B` desugars to
-// effect(() => { B = A; }). One per line keeps the dep set tight —
-// the textContent binding only re-fires on openCount changes.
 `${openCount} open`            ~> count.textContent;
 !openCount && !items.length    ~> count.hidden;
 !items.length || openCount > 0 ~> toast.hidden;
@@ -99,17 +98,12 @@ list.addEventListener("click", e => {
 
 - `signal items = []` declares a reactive cell. `items = newValue` compiles to `items.set(newValue)`; reading `items` inside a tracked context (an `effect`, a `derived`, a `when` predicate, or another signal's RHS) compiles to `items.get()`.
 - `derived visible = ...` and `derived openCount = ...` are read-only signals computed from `items` / `filter`. They recompute lazily when a dep changes. (You can write `signal NAME = …` instead and the transpiler auto-promotes when the RHS reads other signals — but `derived` makes the read-only intent explicit at the declaration site.)
-- Three reactive shapes, picked by what the body does. `effect { … }` is the multi-statement form (the list-render block tracks `visible` and re-runs the whole template). `A ~> B` is the single-sink form (the three lines at the bottom each bind one expression to one DOM property — keeping them per-line is what makes `count.textContent` re-fire only on `openCount` changes, not on unrelated `items.length` reads). `when EXPR { … }` (paired with `when stop { … }`) is the edge-triggered form for transitions — playing a sound, sending analytics, anything that should fire on the change rather than every render.
+- Three reactive shapes, picked by what the body does. `effect { … }` is the multi-statement form (the list-render block tracks `visible` and rebuilds the list). `A ~> B` is the single-sink form (the three lines at the bottom each bind one expression to one DOM property — keeping them per-line is what makes `count.textContent` re-fire only on `openCount` changes, not on unrelated `items.length` reads). `when EXPR { … }` (paired with `when stop { … }`) is the edge-triggered form for transitions — playing a sound, sending analytics, anything that should fire on the change rather than every render.
 - The `$` shorthand binds `document.querySelector` once.
 
-## vite.config.js
+## Build order
 
-No Para-specific config needed. The transpiler emits standard `import "@lyku/para-signals"` statements that Vite resolves through node_modules:
-
-```js
-import { defineConfig } from "vite";
-export default defineConfig({});
-```
+Compile `src/main.pjs` into `main.js` first. Vite reads that JavaScript entry from `index.html` and writes the production files to `dist/`.
 
 ## package.json
 
@@ -118,10 +112,11 @@ export default defineConfig({});
   "name": "my-todo",
   "type": "module",
   "scripts": {
-    "build": "parabun build src/main.pjs --outfile dist/main.js && vite build",
-    "dev": "parabun build src/main.pjs --watch --outfile dist/main.js & vite"
+    "build": "parabun build src/main.pjs --target browser --outfile main.js && vite build",
+    "dev": "parabun build src/main.pjs --target browser --outfile main.js && vite"
   },
-  "dependencies": { "@lyku/para-signals": "*", "@lyku/para-parallel": "*" }
+  "dependencies": { "@lyku/para-signals": "0.0.1-pre.4" },
+  "devDependencies": { "vite": "7.3.8" }
 }
 ```
 
@@ -136,4 +131,4 @@ Output is a static `dist/` directory. Deploy to any static host (Cloudflare Page
 
 ## TypeScript form
 
-If you prefer types, swap `src/main.pjs` for `src/main.pts`, type the signals (`signal items: Todo[] = []`), and update `index.html` and `package.json` to point at `.pts`. Same compiled output either way.
+If you prefer types, swap `src/main.pjs` for `src/main.pts`, type the signals (`signal items: Todo[] = []`), and update the build commands in `package.json` to point at `.pts`. Same compiled output either way.

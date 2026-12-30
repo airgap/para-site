@@ -1,12 +1,13 @@
 <!doctype html>
 <html lang="en">
   <head>
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>Para: Lang and Runtime for JavaScript</title>
+    <title>Para · Language, ParaBun and V9</title>
     <meta
       name="description"
-      content="Para is two products. Lang is parse-time TypeScript syntax for pipelines, schemas, signals, synced values, and purity. Runtime (ParaBun) is a Bun fork with native modules for AI and device I/O. Neither requires the other."
+      content="Try Para syntax, build JavaScript with ParaBun, and explore native and WebAssembly compilation with the experimental V9 backend."
     />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -16,47 +17,32 @@
     />
     <link rel="stylesheet" href="/styles.css" />
   </head>
-  <body class="umbrella">
-    <!-- Atmospheric backdrop (starfield + corner nebula tints) is
-         drawn into a fixed-position canvas by /space.js. Brand-card
-         hover effects are CSS-only (lift + per-card-tinted glow) —
-         see .brand-card:hover in /styles.css. -->
+  <body class="umbrella" data-hero="transpile">
     <main class="splash">
+      <nav class="toplinks" aria-label="Main">
+        <a href="/docs/quickstart/">Get started</a>
+        <a href="/playground/">Playground</a>
+        <a href="/docs/">Docs</a>
+        <a href="/libs/">Libraries</a>
+        <a href="https://github.com/airgap/parabun">GitHub</a>
+      </nav>
       <header class="splash-header">
         <h1>Para</h1>
+        <p>Write reactive TypeScript. See the JavaScript it becomes.</p>
       </header>
 
-      <!-- Hero: live .pts → JS desugaring demo. See /transpile.js.
-           Earlier revs had Language/Runtime tabs above the panel,
-           then anonymous progress dots identified only by hover
-           tooltips. The reel now cycles continuously and every demo
-           is listed by name in the .transpile-menu nav below the
-           panel, grouped Para Lang / ParaKit / ParaBun (rendered by
-           transpile.js's renderMenu; per-category tint via the
-           --cat-* vars in styles.css). -->
       <div class="hero-stage">
         <div class="hero transpile">
           <div class="transpile-col">
             <div class="transpile-header">
               <span class="transpile-tag transpile-source-tag">.pts</span>
-              <!-- "parabun only" runtime-tag — visible only when the
-                   current snippet's category === "runtime", toggled
-                   via .transpile.runtime-only class set by
-                   transpile.js's runSnippet. Tells the viewer "this
-                   needs ParaBun's native binary, not stock Bun/Node"
-                   at a glance, replacing the earlier per-dot color
-                   coding which was too subtle to read. -->
+
               <span class="transpile-runtime-badge" aria-hidden="true">parabun only</span>
               <span class="transpile-title"></span>
             </div>
             <pre class="transpile-code transpile-source-code"></pre>
           </div>
-          <!-- Demo controls (pause btn + paused hint) live OUTSIDE
-               both column headers — they're absolute-positioned
-               top-right of the whole .transpile panel via the
-               `.transpile-controls` rule in styles.css. Earlier rev
-               also held the progress dots here; snippet navigation
-               moved to the named .transpile-menu below the panel. -->
+
           <span class="transpile-controls">
             <span class="transpile-paused-hint" aria-hidden="true">paused</span>
             <button type="button" class="transpile-pause-btn" aria-label="pause" aria-pressed="false"></button>
@@ -72,44 +58,30 @@
             <div class="transpile-timer-fill"></div>
           </div>
         </div>
-        <!-- Named demo index — populated by transpile.js renderMenu.
-             Deliberately OUTSIDE the demo panel: the
-             items are real buttons (jump the reel to that demo), so
-             this doubles as the accessible listing of everything the
-             decorative animation shows. -->
+
         <nav class="transpile-menu" aria-label="feature demos"></nav>
       </div>
 
-      <div class="brands">
+      <nav class="brands" aria-label="Explore Para">
         <a href="/lang/" class="brand-card lang">
-          <span class="brand-dot" data-star="lang"></span>
           <span class="brand-name">Language</span>
-          <span class="brand-role">TypeScript with pipelines, schemas, and native signals</span>
-          <span class="brand-meta">chains · pipes · parallel · match · schemas · signals · synced · decimals · pure fun</span>
+          <span class="brand-role">Follow a signal from its declaration to a live component.</span>
         </a>
         <a href="/runtime/" class="brand-card runtime">
-          <span class="brand-dot" data-star="runtime"></span>
-          <span class="brand-name">Runtime</span>
-          <span class="brand-role">Bun fork for AI and device I/O</span>
-          <span class="brand-meta">gpu · llm · speech · vision · camera · audio · gpio · i2c · spi</span>
+          <span class="brand-name">ParaBun</span>
+          <span class="brand-role">Run Para, bundle for Node or the browser, and use native modules.</span>
         </a>
-      </div>
-
-      <p class="brands-aside">Neither requires the other.</p>
-
+        <a href="/v9/" class="brand-card compiler">
+          <span class="brand-name">V9 <small>Experimental</small></span>
+          <span class="brand-role">Run a numerical kernel compiled from Para to WebAssembly.</span>
+        </a>
+      </nav>
       <footer class="splash-footer">
-        <a href="/docs/">docs</a> ·
-        <a href="https://github.com/airgap/parabun" target="_blank" rel="noopener">github</a>
+        <a href="/docs/rotor-mortis/">Inside ROTOR MORTIS · Seven arenas at 120 Hz</a>
       </footer>
     </main>
 
     <script src="/space.js" defer></script>
     <script src="/transpile.js" defer></script>
-    <script>
-      // transpile.js gates its animation on body[data-hero === "transpile"]
-      // (a relic of the previous A/B toggle). Set it once on load so the
-      // demo starts running.
-      document.body.dataset.hero = "transpile";
-    </script>
   </body>
 </html>

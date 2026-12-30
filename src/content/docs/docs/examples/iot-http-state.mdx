@@ -11,8 +11,7 @@ This is the demo for "reactivity across the wire." Adding another sensor or anot
 
 ```pjs
 import gpio from "parabun:gpio";
-import signals from "@lyku/para-signals";
-import lifecycle from "@lyku/para-lifecycle";
+import lifecycle from "para:lifecycle";
 
 await using chip = gpio.openDefaultChip();    // RP1 on Pi 5; gpiochip0 elsewhere
 await using button = chip.line(27, { mode: "in", pull: "up", pollHz: 50 });
@@ -43,7 +42,7 @@ const server = Bun.serve({
 
     if (url.pathname === "/events") {
       const stream = new ReadableStream({ start(controller) {
-        const send = p => { try { controller.enqueue(`data: ${p}\n\n`); } catch {} };
+        const send = p => controller.enqueue(`data: ${p}\n\n`);
         sseClients.add(send);
         send(JSON.stringify({ button: button.value.get(), led: led.value.get(), override: ledOverride }));
         req.signal.addEventListener("abort", () => sseClients.delete(send));
@@ -51,11 +50,12 @@ const server = Bun.serve({
       return new Response(stream, { headers: { "content-type": "text/event-stream" } });
     }
 
-    const ledRoutes: Record<string, 0 | 1 | null> = { "/led/0": 0, "/led/1": 1, "/led/auto": null };
+    const ledRoutes = { "/led/0": 0, "/led/1": 1, "/led/auto": null };
     if (req.method === "POST" && url.pathname in ledRoutes) {
       ledOverride = ledRoutes[url.pathname];
       return Response.json({ override: ledOverride });
     }
+    return new Response("Unknown route", { status: 404 });
   },
 });
 

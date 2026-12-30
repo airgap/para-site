@@ -1,0 +1,6 @@
+signal hits = 2;
+derived score = hits * 10;
+
+console.log(score);
+hits += 1;
+console.log(score);

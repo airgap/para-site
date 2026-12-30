@@ -1,16 +1,14 @@
 ---
 title: Parquet ETL with bloom filters
-description: Synthesize 50K events across 5 row groups, write Parquet with zstd + bloom filters on indexed columns, then run three queries showing bloom-skip and stats pushdown skipping 4 of 5 row groups.
+description: Write five groups of synthetic events, then filter the groups using Parquet statistics and Bloom filters.
 ---
 
-A complete analytical-pipeline shape: build an Arrow table from typed-array columns, write it as Parquet with bloom filters on the indexed columns, and demonstrate that the bloom + min/max stats actually let queries skip row groups they don't need to scan. Self-contained — no fixtures, no external dataset.
-
-This is `@lyku/para-arrow` showing what a real Parquet writer can do: zstd compression, multi-row-group output, bloom filters, predicate pushdown via row-group filter callbacks. None of it is reactive — Arrow is data-engineering, not UI.
+Use the `para:arrow` library in ParaBun to write 50,000 events with Zstandard compression. Each batch covers a different range of user IDs and amounts.
 
 ## src/pipeline.ts
 
 ```ts
-import arrow from "@lyku/para-arrow";
+import arrow from "para:arrow";
 
 const ROWS_PER_BATCH = 10_000;
 const NUM_BATCHES = 5;
@@ -34,7 +32,7 @@ for (let g = 0; g < NUM_BATCHES; g++) {
   for (let i = 0; i < ROWS_PER_BATCH; i++) {
     ids[i] = userBase + ((i * 16807) % 10_000);
     regions[i] = ["us", "eu", "ap", "sa"][(g + i) % 4];
-    amounts[i] = ((g * 1000 + i * 31) % 9999) / 100;
+    amounts[i] = g * 100 + ((i * 31) % 9999) / 100;
   }
   batches.push(new arrow.RecordBatch(schema, [
     new arrow.Column({ kind: "int32" }, ROWS_PER_BATCH, ids),
@@ -54,9 +52,9 @@ await Bun.write("./events.parquet", bytes);
 // Query 1: full decode — baseline.
 const full = arrow.fromParquet(bytes);
 
-// Query 2: bloom skip. user_id 25_000+x lives only in band 2;
+// Query 2: bloom skip. user_id 20_000+x lives only in band 2;
 // bands 0/1/3/4 should bloom-miss and skip those row groups entirely.
-const targetUser = 25_000 + ((3 * 16807) % 10_000);
+const targetUser = 20_000 + ((3 * 16807) % 10_000);
 const userQuery = arrow.fromParquet(bytes, {
   filter: rg => rg.bloomFilters.get("user_id")?.mightContain(targetUser) ?? true,
 });
@@ -68,22 +66,13 @@ const amountQuery = arrow.fromParquet(bytes, {
     return !s || (0 >= s.min && 0 <= s.max);
   },
 });
+
+console.log(full.numRows, userQuery.numRows, amountQuery.numRows);
 ```
 
 ## What it does
 
-```
-generating 50000 synthetic events across 5 batches…
-built table in 214ms
-writing parquet (zstd + multiRowGroup + bloom on user_id, region)…
-wrote 412 KB in 318ms (8.4 bytes/row)
-
-full decode: 50000 rows in 1280ms
-bloom-skip user_id=…: kept 1 of 5 row groups, 10000 rows in 256ms     ← 5×
-stats-filter amount≈0: kept 1 of 5 row groups, 10000 rows in 251ms     ← 5×
-```
-
-5× speedup on the targeted queries because the filter callback short-circuits before decoding the column data of irrelevant row groups.
+The program writes `events.parquet` and prints the number of decoded rows for each query. The full read covers 50,000 rows. Only the first group includes zero in its amount range, so the statistics filter keeps 10,000 rows. The Bloom filter retains the group containing the target user and can also retain false positives. Filtering row groups still leaves individual rows to check.
 
 ## Notes on the source
 
@@ -98,7 +87,7 @@ stats-filter amount≈0: kept 1 of 5 row groups, 10000 rows in 251ms     ← 5×
 parabun src/pipeline.ts
 ```
 
-Cross-runtime — works in Node too with `npm install @lyku/para-arrow` and `node src/pipeline.ts`. The Parquet output is byte-compatible with apache-arrow 21.1.0; you can read it from Python (`pyarrow.parquet.read_table`), DuckDB, or anything else that speaks Parquet.
+The example uses the `para:arrow` built-in. For a JavaScript host without ParaBun, see the [package availability guide](/docs/install-libs/).
 
 ## Next steps
 

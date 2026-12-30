@@ -1,0 +1,46 @@
+---
+title: Your first Para program
+description: Run a reactive score counter on ParaBun, then bundle the same source for Node.
+---
+
+import { Code } from "@astrojs/starlight/components";
+import score from "../../../examples/score.pts?raw";
+
+[Install ParaBun](/docs/install-runtime/) and open an empty project directory. The Node comparison below uses Node 22 or later. Install the signals package in that directory so the bundler can resolve it.
+
+```sh
+npm install @lyku/para-signals@0.0.1-pre.4
+```
+
+## Change one input
+
+Save the following as `score.pts`. A `signal` remembers the hit count. A `derived` value calculates the current score when you read it.
+
+<Code code={score} lang="pts" title="score.pts" />
+
+```sh
+parabun score.pts
+```
+
+You should see two scores. Increasing `hits` invalidates the previous calculation, so the second read uses three hits.
+
+```text
+20
+30
+```
+
+## Build for Node
+
+```sh
+parabun build score.pts --target node --outfile score.mjs
+node score.mjs
+```
+
+The bundle includes the signals implementation. Node runs the resulting JavaScript and prints the same two lines. Try changing the multiplier to 25, rebuild, and check for 50 and 75.
+
+## Where to go next
+
+- [Bind a list to the DOM](/docs/examples/frontend/) to update a page when a signal changes.
+- [Build a WebSocket server](/docs/examples/backend/) to see how to dispose of reactive work when connections close.
+- [Choose a build target](/docs/architecture/) to distinguish portable dependencies from native imports.
+- [Run a WebAssembly kernel](/v9/) to try the experimental numerical compiler.

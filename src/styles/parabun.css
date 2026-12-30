@@ -35,8 +35,8 @@
   --pb-rule: #1a2240;
   --pb-rule-strong: #2a3458;
   --pb-text: #e8e6dd;
-  --pb-text-dim: #8a8b94;
-  --pb-text-faint: #4a4d5a;
+  --pb-text-dim: #b4b8c5;
+  --pb-text-faint: #949aac;
 
   /* Ghost-palette trio shared with the splash (`/public/styles.css`).
      Use these for: code-block borders, link underlines, callout
@@ -63,7 +63,7 @@
   --pb-rule-strong: #b8af9a;
   --pb-text: #1a1812;
   --pb-text-dim: #5e574a;
-  --pb-text-faint: #94897a;
+  --pb-text-faint: #70604c;
 
   /* Ghost-palette darkened so the same nominal hues read with
      adequate contrast against the cream bg. Same hues as dark
@@ -268,4 +268,10 @@ body::before {
 ::selection {
   background: var(--pb-accent-soft);
   color: var(--pb-text);
+}
+
+.sl-markdown-content table.means :is(td, th) {
+  white-space: nowrap;
+  font-size: clamp(.8rem, 3.4vw, 1rem);
+  padding-inline: .32em;
 }

@@ -1,0 +1,48 @@
+---
+title: ROTOR MORTIS at 120 Hz
+description: Measured simulation times for V9, V8 and GDScript across seven Godot arenas on Linux and Android in DeX.
+---
+
+import ArenaTimes from "../../../components/ArenaTimes.astro";
+
+A blade loses a piece of its rim on impact. Its mass changes, the blade wobbles and its next collision happens at a different angle. In [ROTOR MORTIS](https://rotor-mortis.muzz.in/), even a small difference in one physics step can change the outcome of a match.
+
+We used this simulation to test [V9](/v9/) in a full Godot game. With a budget of 8.33 ms per tick, how much time could we save while keeping the same collisions and winners?
+
+## What we measured
+
+V9 used **40% less simulation time than V8 on Linux** and **48% less on Android** in this workload. All three backends averaged about 120 drawn frames per second. The savings left more time for rendering, audio and effects.
+
+<table class="means">
+  <thead><tr><th scope="col">Platform</th><th scope="col">V9</th><th scope="col">V8</th><th scope="col">GDScript</th></tr></thead>
+  <tbody>
+    <tr><th scope="row">Linux</th><td>89.1 µs</td><td>149.2 µs</td><td>157.2 µs</td></tr>
+    <tr><th scope="row">Android</th><td>116.3 µs</td><td>223.4 µs</td><td>253.6 µs</td></tr>
+  </tbody>
+</table>
+
+<ArenaTimes />
+
+## How the game uses V9
+
+Godot handles input, sprites, sound and impact effects. The game supplies a memory layout for the two blades, damage masks, arena state and events. The V9 backend lowers the simulation to C++ and a Godot extension calls the compiled step. Players can change their loadouts without recompiling.
+
+The V8 path uses GodotJS. Both native integrations return packed state to the game. The timings include steering, the opponent’s decisions and the work of making the updated state available to Godot. They exclude initial compilation and match setup. This compares three integrations in one game. The public WebAssembly demo uses the smaller numeric interface.
+
+## Did players see fewer slow frames?
+
+The simulation and the display run on separate clocks. During two tablet passes with identical application files, V9 recorded 9 and 19 intervals longer than 12.5 ms between Godot draw callbacks. Dynamo accounted for nine of the ten additional intervals. In eight new Dynamo traces, eight of the ten delays had their largest excess before physics or during draw submission. The earlier totals alone cannot identify the cause of each delay.
+
+We reserved geometry for the first spray and reused fragment textures. In six alternating pairs of Dynamo matches the median time to draw a dense spray fell from 403 to 338 µs. Median work on impact frames rose from 5.62 to 6.03 ms, while its 95th percentile fell from 8.43 to 7.68 ms.
+
+With the original monitoring, the updated renderer recorded four late Dynamo intervals and 17 across all seven arenas on V9. Across all three backends the total increased from 65 to 71. A separate pass with extra display monitoring recorded 93 late Godot intervals, but **zero late presentations in 80,654 sampled Android intervals**. Queued frames can absorb timing variation. These runs establish a draw-time saving for dense sprays, with no clear change in visible stutter.
+
+## Repeat the comparison
+
+1. Use Godot 4.6.1 with physics set to 120 Hz. We used Linux with an RTX 4070 Ti at 1280 × 720 and a Galaxy SM-X940 tablet with Mali-G1 Ultra graphics in a 1601 × 1141 DeX window. Desktop rendering was capped at 120 FPS. Android requested 120 Hz during play with no software cap.
+2. Replay the same launches, equipment and steering inputs for all three backends. Check damage masks and compare the state on every tick before timing. Our seven reference matches covered 13,717 ticks and 938,311 packed values.
+3. Play two matches per arena per backend on each device, rotating backend order and reversing it for the second pass. Keep effects and audio on. The comparison covers 84 matches across the two devices.
+4. Filter the [match data](/benchmarks/rotor-mortis.csv) to `run = comparison`. Group by device and engine. Divide the sum of `sim_total` in microseconds by the sum of `sim_n`. The reduction is one minus the V9 mean divided by the V8 mean. `physics_total` includes impact handling and end-of-round work. `frames_late` counts Godot draw intervals over 12,500 µs.
+5. Analyze the two later tablet passes separately. `renderer` uses the original monitoring and `sampled` also polls SurfaceFlinger. The [presentation data](/benchmarks/dex-presentation.csv) includes only adjacent samples from the game layer, deduplicated and trimmed by 100 ms at each end. Mean coverage within those windows was 99.2%.
+
+These measurements describe a development build from 30 December 2026. The downloadable data lets you recalculate the comparisons without the private compiler checkout.

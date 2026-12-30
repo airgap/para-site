@@ -1,9 +1,10 @@
 <!doctype html>
 <html lang="en">
   <head>
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>Para Lang — .pts syntax sugar over Para Lib</title>
+    <title>Para language · Syntax and tooling</title>
     <meta
       name="description"
       content="Para Lang is an optional .pts / .pjs syntax over Para Lib. signal / effect / ~> / -> reactive bindings, |> pipelines, ..! / ..& error chaining, match expressions, schema declarations with :: boundary validation, sync/synced server-authoritative values, integer ranges, pure / memo declarators, defer / arena blocks. Compiles to standard JavaScript that imports from @lyku/para-* npm packages."
@@ -49,28 +50,21 @@
             <a href="/libs/">libs</a>
             <a href="/lang/" aria-current="page">lang</a>
             <a href="/runtime/">runtime</a>
+            <a href="/v9/">V9</a>
             <a href="/docs/">docs</a>
+            <a href="/playground/">playground</a>
             <a href="https://github.com/airgap/parabun" target="_blank" rel="noopener">github</a>
           </nav>
         </div>
       </header>
 
-      <h1>Para Lang</h1>
-      <p class="lede">
-        An optional <code>.pts</code> / <code>.pjs</code> syntax over <a href="/libs/">Para Lib</a>. Adds reactive
-        bindings (<code>signal</code> / <code>effect</code> / <code>~&gt;</code> / <code>-&gt;</code>), pipelines
-        (<code>|&gt;</code>), error chaining (<code>..!</code> / <code>..&amp;</code>), <code>match</code>
-        expressions, <code>schema</code> declarations with <code>::</code> boundary validation,
-        <code>sync</code> / <code>synced</code> server-authoritative values, integer ranges,
-        <code>pure</code> / <code>memo</code> declarators, and <code>defer</code> / <code>arena</code> blocks. Compiles
-        to standard JavaScript at parse time.
-      </p>
-      <p class="lede">
-        The reactive forms desugar to imports from <code>@lyku/para-signals</code>; the rest desugar to plain JS. The
-        <code>.pts</code> compiler today lives inside <a href="/runtime/">ParaBun</a>; a standalone
-        <code>@lyku/para-transpile</code> (npm, pre-release) covers the core operator surface — it powers the
-        <a href="/playground">playground</a> — with full-surface parity in progress.
-      </p>
+      <h1>Para language</h1>
+      <p class="lede">Para adds reactive state, pipelines and schema validation to TypeScript and JavaScript.
+        Write <code>.pts</code> or <code>.pjs</code> files and use <a href="/runtime/">ParaBun</a> to build them.
+        For a first program, <a href="/docs/quickstart/">make a score update itself</a>.</p>
+      <p>Try the <a href="/playground/">browser playground</a> for a preview of the standalone compiler.
+        See the <a href="/docs/language/">language reference</a> for the full syntax, or use
+        <a href="/docs/pui/">.pui components</a> to connect signals to a user interface.</p>
 
       <h2 id="syntax">Syntax (Para Lang)</h2>
 
@@ -291,35 +285,16 @@
 <span class="line"></span></code></pre>
 
       <h2 id="compile">Compilation</h2>
-      <p>
-        Para files (<code>.pts</code>) are parsed by <a href="/runtime/">ParaBun</a>'s transpiler. (Mainline Bun doesn't
-        recognize the syntax — the parser additions are part of the ParaBun fork.) The output is standard JavaScript
-        with a handful of imports from <code>para:*</code> module specifiers.
-      </p>
-      <p>
-        On ParaBun, those specifiers resolve to built-in modules. On any other host (browser, Node, Bun, Deno,
-        Cloudflare Workers, …) alias them to the matching <code>@lyku/para-*</code> npm packages in your bundler.
-      </p>
-      <pre
-        data-lang="ts"
-      ><code><span class="line"><span style="--shiki-light:#5A5860;--shiki-light-font-style:inherit;--shiki-dark:#C1C7D0;--shiki-dark-font-style:italic">// vite.config.ts</span></span>
-<span class="line"><span style="--shiki-light:#D32F2F;--shiki-dark:#7DCFFF">import</span><span style="--shiki-light:#24292EFF;--shiki-dark:#9ABDF5"> { </span><span style="--shiki-light:#24292EFF;--shiki-dark:#0DB9D7">defineConfig</span><span style="--shiki-light:#24292EFF;--shiki-dark:#9ABDF5"> }</span><span style="--shiki-light:#D32F2F;--shiki-dark:#7DCFFF"> from</span><span style="--shiki-light:#22863A;--shiki-dark:#89DDFF"> "</span><span style="--shiki-light:#22863A;--shiki-dark:#9ECE6A">vite</span><span style="--shiki-light:#22863A;--shiki-dark:#89DDFF">"</span><span style="--shiki-light:#24292EFF;--shiki-dark:#89DDFF">;</span></span>
-<span class="line"></span>
-<span class="line"><span style="--shiki-light:#D32F2F;--shiki-dark:#7DCFFF">export</span><span style="--shiki-light:#D32F2F;--shiki-dark:#7DCFFF"> default</span><span style="--shiki-light:#6F42C1;--shiki-dark:#7AA2F7"> defineConfig</span><span style="--shiki-light:#24292EFF;--shiki-dark:#9ABDF5">({</span></span>
-<span class="line"><span style="--shiki-light:#24292EFF;--shiki-dark:#73DACA">  resolve</span><span style="--shiki-light:#D32F2F;--shiki-dark:#89DDFF">:</span><span style="--shiki-light:#24292EFF;--shiki-dark:#9ABDF5"> {</span></span>
-<span class="line"><span style="--shiki-light:#24292EFF;--shiki-dark:#73DACA">    alias</span><span style="--shiki-light:#D32F2F;--shiki-dark:#89DDFF">:</span><span style="--shiki-light:#24292EFF;--shiki-dark:#9ABDF5"> [{</span><span style="--shiki-light:#24292EFF;--shiki-dark:#41A6B5"> find</span><span style="--shiki-light:#D32F2F;--shiki-dark:#89DDFF">:</span><span style="--shiki-light:#22863A;--shiki-dark:#89DDFF"> /</span><span style="--shiki-light:#D32F2F;--shiki-dark:#BB9AF7">^</span><span style="--shiki-light:#22863A;--shiki-dark:#B4F9F8">para:</span><span style="--shiki-light:#22863A;--shiki-dark:#F7768E">(</span><span style="--shiki-light:#22863A;--shiki-dark:#BB9AF7">.</span><span style="--shiki-light:#D32F2F;--shiki-dark:#89DDFF">*</span><span style="--shiki-light:#22863A;--shiki-dark:#F7768E">)</span><span style="--shiki-light:#D32F2F;--shiki-dark:#BB9AF7">$</span><span style="--shiki-light:#22863A;--shiki-dark:#89DDFF">/</span><span style="--shiki-light:#212121;--shiki-dark:#89DDFF">,</span><span style="--shiki-light:#24292EFF;--shiki-dark:#41A6B5"> replacement</span><span style="--shiki-light:#D32F2F;--shiki-dark:#89DDFF">:</span><span style="--shiki-light:#22863A;--shiki-dark:#89DDFF"> "</span><span style="--shiki-light:#22863A;--shiki-dark:#9ECE6A">@lyku/para-$1</span><span style="--shiki-light:#22863A;--shiki-dark:#89DDFF">"</span><span style="--shiki-light:#24292EFF;--shiki-dark:#9ABDF5"> }]</span><span style="--shiki-light:#212121;--shiki-dark:#89DDFF">,</span></span>
-<span class="line"><span style="--shiki-light:#24292EFF;--shiki-dark:#9ABDF5">  }</span><span style="--shiki-light:#212121;--shiki-dark:#89DDFF">,</span></span>
-<span class="line"><span style="--shiki-light:#24292EFF;--shiki-dark:#9ABDF5">})</span><span style="--shiki-light:#24292EFF;--shiki-dark:#89DDFF">;</span></span></code></pre>
-      <p>The same one-line alias works for esbuild, webpack, and rollup. See the install guide for the variants.</p>
-
-      <div class="install"><span class="prompt">$</span>npm install @lyku/para-signals @lyku/para-parallel @lyku/para-pipeline</div>
-      <div class="install"><span class="prompt">$</span>parabun build src/main.pts --outdir dist/</div>
-
-      <p class="caveat">
-        ParaBun owns the full <code>.pts</code> surface (schemas, <code>.pui</code>) and remains the canonical
-        build host; the standalone <code>@lyku/para-transpile</code> (npm, pre-release) covers the core operator
-        surface for non-ParaBun hosts.
-      </p>
+      <p>Choose a target when you bundle. For a Node application using signals, start with the
+        <a href="/docs/quickstart/">score example</a> and run these commands in the source directory.</p>
+      <div class="install"><span class="prompt">$</span>npm install @lyku/para-signals@0.0.1-pre.4</div>
+      <div class="install"><span class="prompt">$</span>parabun build score.pts --target node --outfile score.mjs</div>
+      <div class="install"><span class="prompt">$</span>node score.mjs</div>
+      <p>For the web, use <code>--target browser</code>. Check the
+        <a href="/docs/install-libs/">available packages</a> before moving code off ParaBun.
+        Native <code>parabun:*</code> imports require the runtime.</p>
+      <p>For numeric functions with a fixed interface, the <a href="/v9/">experimental V9 backend</a>
+        also emits C++, object files, shared libraries and WebAssembly.</p>
 
       <h2 id="examples">Examples</h2>
       <p>
