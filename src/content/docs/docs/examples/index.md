@@ -3,7 +3,7 @@ title: Examples
 description: Worked Para projects across host environments and use cases — frontend, backend, edge, IoT, voice, data engineering, vision.
 ---
 
-Start with [a reactive score counter](/docs/quickstart/) or [a numeric WebAssembly kernel](/v9/). The [ROTOR MORTIS case study](/docs/rotor-mortis/) covers the cost of a real game simulation across three backends.
+Start with [a reactive score counter](/docs/quickstart/) or [a numeric WebAssembly kernel](/gunjump/). The [ROTOR MORTIS case study](/docs/rotor-mortis/) covers the cost of a real game simulation across three backends.
 
 ## By host environment
 
@@ -54,8 +54,8 @@ node_modules/.bin/playwright install --with-deps chromium
 PARA_SOURCE=/path/to/para PARABUN=/path/to/parabun bun run test
 ```
 
-The public tests compare the checked-in WebAssembly module with JavaScript built from the same source. To regenerate all five V9 outputs and compare the native, WebAssembly and executable results, use a [V9 development checkout](/v9/#build-from-a-v9-checkout) with Python 3 installed.
+The public tests compare the checked-in WebAssembly module with JavaScript built from the same source. To regenerate all five Gunjump outputs and compare the native, WebAssembly and executable results, use a [Gunjump development checkout](/gunjump/#build-from-a-gunjump-checkout) with Python 3 installed.
 
 ```sh
-V9_ROOT=/path/to/parabun-source PARABUN=/path/to/development-binary bun run test:v9
+GUNJUMP_ROOT=/path/to/parabun-source PARABUN=/path/to/development-binary bun run test:gunjump
 ```

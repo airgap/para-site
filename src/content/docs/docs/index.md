@@ -1,6 +1,6 @@
 ---
 title: Para docs
-description: Start with a reactive program, choose where to run it, and try the V9 compiler preview.
+description: Start with a reactive program, choose where to run it, and try the Gunjump compiler preview.
 ---
 
 [Write your first program](/docs/quickstart/) to see how a score updates when its inputs change. You can also [explore syntax in the playground](/playground/) without installing a compiler.
@@ -14,7 +14,7 @@ description: Start with a reactive program, choose where to run it, and try the 
 | Use the libraries in an existing JavaScript app | [Packages and dependencies](/docs/install-libs/) |
 | Create a reactive interface | [Components with .pui](/docs/pui/) |
 | Use the camera, GPU or audio devices | [ParaBun modules](/runtime/#stack) |
-| Compile a numeric function to native code or WebAssembly | [V9 preview](/v9/) |
+| Compile a numeric function to native code or WebAssembly | [Gunjump preview](/gunjump/) |
 
 ## From source to a running application
 

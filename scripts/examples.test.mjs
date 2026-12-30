@@ -34,10 +34,10 @@ test("score.pts produces the documented output on ParaBun and Node", () => {
   assert.equal(run(process.execPath, ["score.mjs"]), code.trim());
 });
 
-test("V9 browser module and the published Para compiler agree on typed buffers", async () => {
+test("Gunjump browser module and the published Para compiler agree on typed buffers", async () => {
   run(compiler, ["build", resolve("src/examples/energy.pts"), "--target", "browser", "--outfile", "energy.mjs"]);
   const js = await import(join(root, "energy.mjs"));
-  const { instance } = await WebAssembly.instantiate(readFileSync("public/v9/energy.wasm"));
+  const { instance } = await WebAssembly.instantiate(readFileSync("public/gunjump/energy.wasm"));
   const { memory, energy, __heap_base } = instance.exports;
   memory.grow(1);
   for (const input of [[], [1,2,3,4], [-1.5, 0, 7], Array.from({ length: 1024 }, (_, i) => i / 2)]) {

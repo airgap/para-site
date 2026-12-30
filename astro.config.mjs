@@ -92,7 +92,7 @@ const specPages = [
 // same worker. Old bookmarks still work via this 301.
 const legacyParabunRedirects = {
   "/configure": "/runtime/configure/",
-  "/docs/v9": "/v9/",
+  "/docs/gunjump": "/gunjump/",
 };
 
 export default defineConfig({
@@ -102,16 +102,16 @@ export default defineConfig({
     starlight({
       title: "Para",
       description:
-        "Learn Para syntax, run code with ParaBun, and explore native and WebAssembly compilation with V9.",
+        "Learn Para syntax, run code with ParaBun, and explore native and WebAssembly compilation with Gunjump.",
       social: [{ icon: "github", label: "GitHub", href: "https://github.com/airgap/parabun" }],
       customCss: ["./src/styles/parabun.css"],
       components: { SiteTitle: "./src/components/SiteTitle.astro" },
       sidebar: [
         { label: "Guides", items: guides },
         {
-          label: "V9 compiler preview",
+          label: "Gunjump compiler preview",
           items: [
-            { label: "Compile a numeric kernel", link: "/v9/" },
+            { label: "Compile a numeric kernel", link: "/gunjump/" },
             { label: "ROTOR MORTIS at 120 Hz", link: "/docs/rotor-mortis/" },
           ],
         },

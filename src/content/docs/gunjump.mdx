@@ -1,6 +1,6 @@
 ---
-title: V9 compiler preview
-description: Run a real WebAssembly kernel, build native libraries, and learn how the experimental V9 backend fits into ParaBun.
+title: Gunjump compiler preview
+description: Run a real WebAssembly kernel, build native libraries, and learn how the experimental Gunjump backend fits into ParaBun.
 ---
 
 import { Code } from "@astrojs/starlight/components";
@@ -8,13 +8,13 @@ import Energy from "../../components/Energy.astro";
 import energy from "../../examples/energy.pts?raw";
 import app from "../../examples/app.pts?raw";
 
-V9 is an experimental ahead-of-time compiler backend for ParaBun. A program can keep its JavaScript runtime for objects, modules and I/O while moving a numerical function into native code or WebAssembly.
+Gunjump is an experimental ahead-of-time compiler backend for ParaBun. A program can keep its JavaScript runtime for objects, modules and I/O while moving a numerical function into native code or WebAssembly.
 
-**Availability** — You can run the compiled example below in a browser. Rebuilding it requires the development checkout containing `packages/para-v9`. The public ParaBun installer does not include the `v9` workspace script. There is no public npm install for this preview.
+**Availability** — You can run the compiled example below in a browser. To rebuild it, use the [Gunjump source in ParaBun](https://github.com/airgap/parabun/tree/main/packages/para-gunjump). The `gunjump` command is a workspace script. The preview ships as source only.
 
 ## Try the compiled function
 
-This function squares each sample and adds the results. Each slider writes one double into WebAssembly memory. The result comes from the exported `energy` function in the [compiled module](/v9/energy.wasm).
+This function squares each sample and adds the results. Each slider writes one double into WebAssembly memory. The result comes from the exported `energy` function in the [compiled module](/gunjump/energy.wasm).
 
 <Energy />
 
@@ -22,15 +22,15 @@ This function squares each sample and adds the results. Each slider writes one d
 
 Start with the same code you would write for the [JavaScript target](/docs/quickstart/). The compiler bundles the module, follows the functions called by the named export and lowers the supported operations to C++20.
 
-## Build from a V9 checkout
+## Build from a Gunjump checkout
 
 Run these commands from the ParaBun repository root with the workspace dependencies installed. Save `energy.pts` there. The build driver requires Node and a ParaBun binary with the Para parser. Use a C++20 Clang toolchain for native builds and include `wasm-ld` for Wasm. Set `CXX` if the compiler is outside your path.
 
 ```sh
-parabun run v9 energy.pts --emit wasm --buffer energy.values -o energy.wasm
+parabun run gunjump energy.pts --emit wasm --buffer energy.values -o energy.wasm
 ```
 
-The bundler erases type annotations. The `--buffer` flag identifies which exported parameter receives a slice. Without that declaration V9 treats parameters as scalars.
+The bundler erases type annotations. The `--buffer` flag identifies which exported parameter receives a slice. Without that declaration Gunjump treats parameters as scalars.
 
 <table>
   <thead><tr><th scope="col">Output</th><th scope="col">Use</th></tr></thead>
@@ -46,19 +46,19 @@ The bundler erases type annotations. The `--buffer` flag identifies which export
 ### Call from a native host
 
 ```sh
-parabun run v9 energy.pts --emit shared --buffer energy.values -o energy.so
+parabun run gunjump energy.pts --emit shared --buffer energy.values -o energy.so
 ```
 
 On Linux the C signature for this example is `double energy(double *values, unsigned length)`. Supply a valid, aligned array of doubles. The length is the number of elements. An object build uses the same calling convention.
 
 ### Embed a kernel in an executable
 
-Save the host code as `app.pts`. The driver supplies `v9-kernel` during the build. It embeds one WebAssembly module and creates one instance.
+Save the host code as `app.pts`. The driver supplies `gunjump-kernel` during the build. It embeds one WebAssembly module and creates one instance.
 
 <Code code={app} title="app.pts" lang="pts" />
 
 ```sh
-parabun run v9 app.pts --kernel energy.pts --buffer energy.values -o app
+parabun run gunjump app.pts --kernel energy.pts --buffer energy.values -o app
 ./app
 ```
 

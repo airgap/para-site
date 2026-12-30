@@ -19,7 +19,7 @@ parabun --revision
 parabun -e 'console.log("hello")'
 ```
 
-Try [your first Para program](/docs/quickstart/). The [V9 preview](/v9/) requires a separate development checkout.
+Try [your first Para program](/docs/quickstart/). The [Gunjump preview](/gunjump/) requires a separate development checkout.
 
 ## Editor extension
 

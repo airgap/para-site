@@ -28,7 +28,7 @@ test("case study totals match the per-match timings and display samples", () => 
   }
   for (const device of ["desktop", "mobile"]) {
     const rows = matches.filter(r => r.run === "comparison" && r.device === device);
-    const times = ["v9", "v8", "gd"].map(engine => {
+    const times = ["gunjump", "v8", "gd"].map(engine => {
       const group = rows.filter(r => r.engine === engine);
       assert.equal(group.length, 14);
       assert.equal(sum(group, "sim_n"), 27434);
@@ -54,7 +54,7 @@ test("all local pages linked from the public guides exist in the build", () => {
   }
 });
 
-test("visitors can run V9, compare both devices and use the playground", { timeout: 60000 }, async t => {
+test("visitors can run Gunjump, compare both devices and use the playground", { timeout: 60000 }, async t => {
   const server = await preview({ preview: { host: "127.0.0.1", port: 0 } });
   t.after(() => server.close());
   const browser = await chromium.launch();
@@ -66,13 +66,15 @@ test("visitors can run V9, compare both devices and use the playground", { timeo
     page.setDefaultTimeout(8000);
     const base = server.resolvedUrls.local[0];
     await page.route("**/*", route => route.request().url().startsWith(base) ? route.continue() : route.abort());
-    for (const route of ["", "runtime/", "lang/", "libs/", "docs/quickstart/", "v9/", "docs/rotor-mortis/", "playground/"]) {
+    for (const route of ["", "runtime/", "lang/", "libs/", "docs/quickstart/", "gunjump/", "docs/rotor-mortis/", "playground/"]) {
       await page.goto(base + route);
       if (route === "") {
+        assert.equal(await page.getByRole("link", { name: /Gunjump/ }).getAttribute("href"), "/gunjump/");
         await page.locator('.transpile-menu button').filter({ hasText: "signals" }).click();
         assert.match(await page.locator(".transpile-source-code").innerText(), /signal/);
       }
-      if (route === "v9/") {
+      if (route === "gunjump/") {
+        await page.getByRole("heading", { name: "Gunjump compiler preview", level: 1 }).waitFor();
         await page.locator("#sum", {hasText: /^30$/}).waitFor();
         await page.getByLabel("Sample 1").press("ArrowRight");
         assert.equal(await page.locator("#sum").innerText(), "33");
@@ -84,9 +86,10 @@ test("visitors can run V9, compare both devices and use the playground", { timeo
           await page.locator('label[for="' + device + '"]').click();
           const table = page.locator(".timings table." + device);
           assert.equal(await table.isVisible(), true);
+          await table.getByRole("columnheader", { name: "Gunjump" }).waitFor();
           assert.equal(await table.locator("tbody tr").count(), 7);
-          const arena = matches.filter(r => r.device === device && r.stage === "dynamo" && r.run === "comparison" && r.engine === "v9");
-          assert.equal(await table.locator("tr").filter({ hasText: "Dynamo" }).locator(".v9").innerText(), mean(arena));
+          const arena = matches.filter(r => r.device === device && r.stage === "dynamo" && r.run === "comparison" && r.engine === "gunjump");
+          assert.equal(await table.locator("tr").filter({ hasText: "Dynamo" }).locator(".gunjump").innerText(), mean(arena));
         }
       }
       if (route === "playground/") {

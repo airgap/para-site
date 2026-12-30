@@ -23,7 +23,7 @@
   const sum = group.querySelector<HTMLOutputElement>("#sum")!;
 
   async function start() {
-    const response = await fetch("/v9/energy.wasm");
+    const response = await fetch("/gunjump/energy.wasm");
     if (!response.ok) throw new Error(`energy.wasm returned ${response.status}`);
     const { instance } = await WebAssembly.instantiate(await response.arrayBuffer());
     const { memory, __heap_base, energy } = instance.exports as {

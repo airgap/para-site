@@ -3,7 +3,7 @@ import { readFileSync } from "node:fs";
 
 const arenas = {maw: "The Maw", eclipse: "Eclipse", foundry: "The Foundry", dynamo: "Dynamo", garden: "Rotgarden", mill: "Marrow Mill", crypt: "The Crypt"};
 const hosts = { desktop: "Linux", mobile: "Android · DeX" };
-const engines = { v9: "V9", v8: "V8", gd: "GDScript" };
+const engines = { gunjump: "Gunjump", v8: "V8", gd: "GDScript" };
 const [header, ...lines] = readFileSync("public/benchmarks/rotor-mortis.csv", "utf8").trim().split("\n");
 const keys = header.split(",");
 const matches = lines.map(line => {
@@ -54,7 +54,7 @@ const scale = Math.max(...matches.map(row => perTick(row.device, row.stage, row.
   .timings th:first-child { width: 31%; padding-left: 0; text-align: left; }
   td { font-family: var(--sl-font-mono); font-variant-numeric: tabular-nums; }
   td span { display: block; height: .35rem; margin: .32rem 0 0 auto; border-radius: 2px; background: var(--sl-color-gray-3); }
-  .v9 span { background: light-dark(#08705a, #64e0bb); }
+  .gunjump span { background: light-dark(#08705a, #64e0bb); }
   .v8 span { background: light-dark(#465aba, #9aaeff); }
   .timings p { font-size: .9rem; }
 </style>

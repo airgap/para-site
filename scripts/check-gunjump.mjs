@@ -4,17 +4,17 @@ import { mkdtempSync, readFileSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 
-const cwd = process.env.V9_ROOT;
+const cwd = process.env.GUNJUMP_ROOT;
 const compiler = process.env.PARABUN;
-assert.ok(cwd && compiler, "Set V9_ROOT to the ParaBun checkout and PARABUN to its compiler binary");
-const tmp = mkdtempSync(join(tmpdir(), "v9-guide-"));
+assert.ok(cwd && compiler, "Set GUNJUMP_ROOT to the ParaBun checkout and PARABUN to its compiler binary");
+const tmp = mkdtempSync(join(tmpdir(), "gunjump-guide-"));
 const source = resolve("src/examples/energy.pts");
 const app = resolve("src/examples/app.pts");
 
 try {
   for (const emit of ["wasm", "shared", "cpp", "object", "exe"]) {
     const args = emit === "exe" ? [app, "--kernel", source] : [source, "--emit", emit];
-    execFileSync(compiler, ["run", "v9", ...args, "--buffer", "energy.values", "-o", join(tmp, emit)], { cwd, stdio: "inherit" });
+    execFileSync(compiler, ["run", "gunjump", ...args, "--buffer", "energy.values", "-o", join(tmp, emit)], { cwd, stdio: "inherit" });
   }
   const { instance } = await WebAssembly.instantiate(readFileSync(join(tmp, "wasm")));
   const { memory, __heap_base, energy } = instance.exports;
@@ -31,7 +31,7 @@ fn.restype = c_double
 for values in ([1, 2, 3, 4], [-0.5, 4, 10, 0, 3]):
     assert fn((c_double * len(values))(*values), len(values)) == sum(x*x for x in values)
 `], {cwd: tmp});
-  console.log("V9 built all five outputs. Native, Wasm and embedded results agree.");
+  console.log("Gunjump built all five outputs. Native, Wasm and embedded results agree.");
 } finally {
   rmSync(tmp, { recursive: true });
 }

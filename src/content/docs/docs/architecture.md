@@ -1,6 +1,6 @@
 ---
 title: Architecture
-description: Choose between a JavaScript bundle, ParaBun built-ins and an experimental V9 kernel.
+description: Choose between a JavaScript bundle, ParaBun built-ins and an experimental Gunjump kernel.
 ---
 
 ParaBun parses Para syntax in `.pts` and `.pjs` files. The target determines which dependencies a bundle can use. Start with the [same program on ParaBun and Node](/docs/quickstart/).
@@ -62,7 +62,7 @@ More npm packages back Para language and tooling features:
 
 For a [browser app](/docs/examples/frontend/), bundle with `--target browser` and serve the emitted JavaScript. For a [Node service](/docs/examples/backend/), build with `--target node` and install external dependencies on the host. A [Worker](/docs/examples/edge/) can run a browser-targeted bundle using supported web APIs.
 
-Keep code that opens a camera or uses a specific accelerator on a supported ParaBun host. For an isolated numerical loop, [V9](/v9/) offers a different boundary. The host supplies scalars and buffers to a compiled function. [ROTOR MORTIS](/docs/rotor-mortis/) uses a game-specific adapter to pass simulation state to Godot.
+Keep code that opens a camera or uses a specific accelerator on a supported ParaBun host. For an isolated numerical loop, [Gunjump](/gunjump/) offers a different boundary. The host supplies scalars and buffers to a compiled function. [ROTOR MORTIS](/docs/rotor-mortis/) uses a game-specific adapter to pass simulation state to Godot.
 
 ## Next steps
 

@@ -7,7 +7,7 @@
     "preview": "astro preview",
     "highlight-landing": "bun run scripts/highlight-landing.ts",
     "test": "bun run build && node --test --test-concurrency=1 scripts/*.test.mjs",
-    "test:v9": "node scripts/check-v9.mjs"
+    "test:gunjump": "node scripts/check-gunjump.mjs"
   },
   "dependencies": {
     "@babel/parser": "7.29.3",
