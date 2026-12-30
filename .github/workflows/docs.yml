@@ -43,11 +43,12 @@ jobs:
         run: |
           url=https://github.com/airgap/parabun/releases/download/parabun-c1547de7ef/parabun-linux-x64
           digest=sha256:e9381caf9fc14cd03b9d3f289252b42c29f4e138dfbbdf92221cce67d00ba868
-          if [[ "$GITHUB_EVENT_NAME" == schedule ]]; then
+          if [[ "$GITHUB_EVENT_NAME" == schedule || "$GITHUB_EVENT_NAME" == workflow_dispatch ]]; then
             asset=$(gh api repos/airgap/parabun/releases/latest --jq '.assets[] | select(.name=="parabun-linux-x64") | [.browser_download_url,.digest] | @tsv')
             read -r url digest <<< "$asset"
           fi
           [[ "$digest" =~ ^sha256:[a-f0-9]{64}$ ]]
+          echo "ParaBun release asset $url ($digest)"
           curl -fsSL --retry 3 "$url" -o "$RUNNER_TEMP/parabun"
           echo "${digest#sha256:}  $RUNNER_TEMP/parabun" | sha256sum --check -
           chmod +x "$RUNNER_TEMP/parabun"
