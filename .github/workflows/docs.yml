@@ -56,3 +56,11 @@ jobs:
           echo "PARABUN=$RUNNER_TEMP/parabun" >> "$GITHUB_ENV"
       - name: Build the site and test its examples
         run: bun run test
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '26'
+      - name: Check standalone and ParaBun compiler outputs
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y clang lld
+          node scripts/check-gunjump.mjs --package

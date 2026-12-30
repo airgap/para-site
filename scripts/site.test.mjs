@@ -75,6 +75,7 @@ test("visitors can run Gunjump, compare both devices and use the playground", { 
       }
       if (route === "gunjump/") {
         await page.getByRole("heading", { name: "Gunjump compiler preview", level: 1 }).waitFor();
+        await page.getByRole("link", {name: "Gunjump 0.1.0 package"}).waitFor();
         await page.locator("#sum", {hasText: /^30$/}).waitFor();
         await page.getByLabel("Sample 1").press("ArrowRight");
         assert.equal(await page.locator("#sum").innerText(), "33");

@@ -1,68 +1,107 @@
 ---
 title: Gunjump compiler preview
-description: Run a real WebAssembly kernel, build native libraries, and learn how the experimental Gunjump backend fits into ParaBun.
+description: Bundle JavaScript and TypeScript with Gunjump, compile numeric kernels to WebAssembly or native code, and build Para applications with ParaBun.
 ---
 
 import { Code } from "@astrojs/starlight/components";
 import Energy from "../../components/Energy.astro";
-import energy from "../../examples/energy.pts?raw";
-import app from "../../examples/app.pts?raw";
+import energy from "../../examples/energy.ts?raw";
+import para from "../../examples/energy.pts?raw";
+import app from "../../examples/app.mjs?raw";
 
-Gunjump is an experimental ahead-of-time compiler backend for ParaBun. A program can keep its JavaScript runtime for objects, modules and I/O while moving a numerical function into native code or WebAssembly.
+Gunjump is a standalone compiler for JavaScript and TypeScript. Bundle an application for Node, make a self-contained executable or compile a numeric function to WebAssembly or native code. [ParaBun](#use-parabun) adds support for Para syntax and its ahead-of-time executable builder.
 
-**Availability** — You can run the compiled example below in a browser. To rebuild it, use the [Gunjump source in ParaBun](https://github.com/airgap/parabun/tree/main/packages/para-gunjump). The `gunjump` command is a workspace script. The preview ships as source only.
+## Install Gunjump
+
+Use Node.js 22.18 or newer. The [Gunjump 0.1.0 package](/gunjump/lyku-gunjump-0.1.0.tgz) includes the CLI and JavaScript API. Install it in your project directly from this site.
+
+```sh
+npm install --save-dev https://para.script.dev/gunjump/lyku-gunjump-0.1.0.tgz
+npx gunjump --help
+```
+
+Save the following example as `energy.ts`. For JavaScript, remove the type annotations and save it as `energy.js`.
+
+<Code code={energy} title="energy.ts" lang="ts" />
+
+```sh
+npx gunjump energy.ts -o energy.mjs
+node --input-type=module -e 'import {energy} from "./energy.mjs"; console.log(energy(new Float64Array([1, 2, 3, 4])))'
+```
+
+The result is `30`. Gunjump bundles imported modules with esbuild and removes TypeScript annotations. Use `tsc --noEmit` for type checking.
 
 ## Try the compiled function
 
-This function squares each sample and adds the results. Each slider writes one double into WebAssembly memory. The result comes from the exported `energy` function in the [compiled module](/gunjump/energy.wasm).
+This demo runs the same function in [WebAssembly](/gunjump/energy.wasm). Move a slider to write a sample into WebAssembly memory. The exported `energy` function sums the squares.
 
 <Energy />
 
-<Code code={energy} title="energy.pts" lang="pts" />
+## Compile a numeric kernel
 
-Start with the same code you would write for the [JavaScript target](/docs/quickstart/). The compiler bundles the module, follows the functions called by the named export and lowers the supported operations to C++20.
-
-## Build from a Gunjump checkout
-
-Run these commands from the ParaBun repository root with the workspace dependencies installed. Save `energy.pts` there. The build driver requires Node and a ParaBun binary with the Para parser. Use a C++20 Clang toolchain for native builds and include `wasm-ld` for Wasm. Set `CXX` if the compiler is outside your path.
+Install a C++20 Clang toolchain for native builds and include `wasm-ld` for Wasm. Set `CXX` to the Clang executable if it is outside your path.
 
 ```sh
-parabun run gunjump energy.pts --emit wasm --buffer energy.values -o energy.wasm
+npx gunjump energy.ts --emit wasm --buffer energy.values -o energy.wasm
 ```
 
-The bundler erases type annotations. The `--buffer` flag identifies which exported parameter receives a slice. Without that declaration Gunjump treats parameters as scalars.
+The `--buffer` flag identifies which parameter receives a slice. Gunjump treats other arguments as scalars. Repeat the flag for additional buffers.
 
 <table>
   <thead><tr><th scope="col">Output</th><th scope="col">Use</th></tr></thead>
   <tbody>
-    <tr><th scope="row"><code>--emit cpp</code></th><td>Inspect a self-contained C++ translation unit.</td></tr>
-    <tr><th scope="row"><code>--emit object</code></th><td>Link the compiled functions into a native host.</td></tr>
+    <tr><th scope="row"><code>--emit js</code></th><td>Bundle an ES module. This is the default for JavaScript and TypeScript.</td></tr>
+    <tr><th scope="row"><code>--emit exe</code></th><td>Package an application with its runtime. This is the default for Para.</td></tr>
+    <tr><th scope="row"><code>--emit cpp</code></th><td>Inspect a self-contained C++20 translation unit.</td></tr>
+    <tr><th scope="row"><code>--emit object</code></th><td>Link compiled functions into a native host.</td></tr>
     <tr><th scope="row"><code>--emit shared</code></th><td>Call a shared library through a C interface.</td></tr>
     <tr><th scope="row"><code>--emit wasm</code></th><td>Instantiate a freestanding wasm32 module.</td></tr>
-    <tr><th scope="row"><code>--emit exe</code> (default)</th><td>Bundle a Para application and pass it through ParaBun’s <code>--compile --aot</code> path.</td></tr>
   </tbody>
 </table>
 
 ### Call from a native host
 
 ```sh
-parabun run gunjump energy.pts --emit shared --buffer energy.values -o energy.so
+npx gunjump energy.ts --emit shared --buffer energy.values -o energy.so
 ```
 
-On Linux the C signature for this example is `double energy(double *values, unsigned length)`. Supply a valid, aligned array of doubles. The length is the number of elements. An object build uses the same calling convention.
+On Linux the C signature is `double energy(double *values, unsigned length)`. Supply a valid, aligned array of doubles. The length is the number of elements. An object build uses the same calling convention.
 
-### Embed a kernel in an executable
+### Embed a kernel in an application
 
-Save the host code as `app.pts`. The driver supplies `gunjump-kernel` during the build. It embeds one WebAssembly module and creates one instance.
+Save this host as `app.mjs`. Gunjump supplies the `gunjump-kernel` import during the build, embeds the WebAssembly bytes and creates one instance.
 
-<Code code={app} title="app.pts" lang="pts" />
+<Code code={app} title="app.mjs" lang="js" />
 
 ```sh
-parabun run gunjump app.pts --kernel energy.pts --buffer energy.values -o app
+npx gunjump app.mjs --kernel energy.ts --buffer energy.values -o bundled.mjs
+node bundled.mjs
+```
+
+To run on a machine without Node installed, build a [single executable](https://nodejs.org/api/single-executable-applications.html) using Node.js 25.5 or newer. The executable includes Node and targets the build platform. Both examples print `30`.
+
+```sh
+npx gunjump app.mjs --emit exe --kernel energy.ts --buffer energy.values -o app
 ./app
 ```
 
-The program prints `30`. Use a ParaBun build that supports `--compile --aot` for this step. The executable retains the runtime, so its size and startup costs differ from a standalone kernel.
+## Use ParaBun
+
+[Install ParaBun](/docs/install-runtime/) or set `PARABUN` to the binary path. Gunjump selects it for `.pts` and `.pjs` files. For a JavaScript or TypeScript entry that imports Para code, add `--parabun`. The following example uses Para’s `pure` declaration.
+
+<Code code={para} title="energy.pts" lang="pts" />
+
+```sh
+npx gunjump energy.pts --emit wasm --buffer energy.values -o energy.wasm
+```
+
+The [ParaBun repository](https://github.com/airgap/parabun) pins Gunjump. From its root, install workspace dependencies and use the integrated command. For executables it uses ParaBun’s `--compile --aot` path. Save the host above as `app.pts` to run this example.
+
+```sh
+bun install --frozen-lockfile
+parabun run gunjump app.pts --kernel energy.pts --buffer energy.values -o app
+./app
+```
 
 ## The numeric interface
 

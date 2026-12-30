@@ -54,7 +54,7 @@ node_modules/.bin/playwright install --with-deps chromium
 PARA_SOURCE=/path/to/para PARABUN=/path/to/parabun bun run test
 ```
 
-The public tests compare the checked-in WebAssembly module with JavaScript built from the same source. To regenerate all five Gunjump outputs and compare the native, WebAssembly and executable results, use a [Gunjump development checkout](/gunjump/#build-from-a-gunjump-checkout) with Python 3 installed.
+The public tests compare the downloaded compiler’s JavaScript and TypeScript results with Para and the browser demo. To build all six [Gunjump outputs](/gunjump/#compile-a-numeric-kernel) and compare native, WebAssembly and executable results, use Node 26, Python 3, Clang and wasm-ld. Set `GUNJUMP_ROOT` to a ParaBun workspace with dependencies installed to exercise the integrated command as well.
 
 ```sh
 GUNJUMP_ROOT=/path/to/parabun-source PARABUN=/path/to/development-binary bun run test:gunjump

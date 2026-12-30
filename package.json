@@ -20,6 +20,7 @@
     "codemirror": "^6.0.1"
   },
   "devDependencies": {
+    "@lyku/gunjump": "file:public/gunjump/lyku-gunjump-0.1.0.tgz",
     "@lyku/para-preprocess": "0.0.1-pre.17",
     "@lyku/para-signals": "0.0.1-pre.4",
     "@sveltejs/vite-plugin-svelte": "6.2.1",
